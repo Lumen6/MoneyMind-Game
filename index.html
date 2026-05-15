@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyMind</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0A0A0F;color:#F0EEE8;font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+.page{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:24px;}
+.page.active{display:flex;}
+
+/* ── SPLASH ── */
+#splash{justify-content:center;gap:12px;text-align:center;}
+.logo{font-family:'Playfair Display',serif;font-size:52px;font-weight:900;letter-spacing:-2px;}
+.logo span{color:#F5C518;}
+.tagline{font-size:11px;color:#888;letter-spacing:3px;text-transform:uppercase;}
+.splash-sub{font-size:14px;color:#666;max-width:260px;line-height:1.7;margin-top:8px;}
+.divider{width:40px;height:1px;background:#222;margin:8px auto;}
+
+/* ── BUTTONS ── */
+.btn{width:100%;max-width:320px;padding:15px;border-radius:50px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;transition:all .2s;margin-top:10px;}
+.btn-gold{background:#F5C518;color:#0A0A0F;}
+.btn-gold:hover{background:#D4A800;transform:translateY(-1px);}
+.btn-dark{background:#1C1C28;color:#F0EEE8;border:1px solid #222;}
+.btn-dark:hover{background:#222232;}
+.btn-green{background:#00C896;color:#0A0A0F;width:100%;}
+.btn-green:hover{background:#00A87C;}
+.btn-red{background:#FF4B4B;color:#fff;width:100%;}
+
+/* ── LANGUAGE ── */
+#language{justify-content:center;gap:14px;text-align:center;}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px;}
+.lang-card{background:#12121A;border:1.5px solid #1C1C28;border-radius:14px;padding:18px 12px;cursor:pointer;transition:all .2s;}
+.lang-card:hover,.lang-card.sel{border-color:#F5C518;background:#1a180a;}
+.lang-card .flag{font-size:26px;display:block;margin-bottom:6px;}
+.lang-card .lname{font-size:14px;font-weight:600;display:block;}
+.lang-card .native{font-size:11px;color:#666;display:block;margin-top:2px;}
+
+/* ── HOME ── */
+#home{padding:0;justify-content:flex-start;}
+.home-header{width:100%;max-width:420px;padding:48px 20px 20px;display:flex;justify-content:space-between;align-items:flex-start;}
+.bal-label{font-size:10px;color:#666;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.bal-big{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;color:#F5C518;}
+.menu-btn{width:40px;height:40px;border-radius:10px;background:#12121A;border:1px solid #1C1C28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex-shrink:0;}
+.menu-btn span{width:16px;height:1.5px;background:#F0EEE8;display:block;border-radius:2px;}
+.stats-row{width:100%;max-width:420px;padding:0 20px 20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-box{background:#12121A;border:1px solid #1C1C28;border-radius:12px;padding:12px;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#F5C518;display:block;}
+.stat-lbl{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:1px;display:block;margin-top:2px;}
+.section-label{font-size:10px;color:#555;letter-spacing:2px;text-transform:uppercase;width:100%;max-width:420px;padding:0 20px 8px;}
+.levels-wrap{width:100%;max-width:420px;padding:0 20px 80px;overflow-y:auto;}
+.lcard{background:#12121A;border:1.5px solid #1C1C28;border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;}
+.lcard:hover:not(.locked){border-color:#F5C518;transform:translateX(3px);}
+.lcard.locked{opacity:.3;cursor:not-allowed;}
+.lcard.done{border-color:rgba(0,200,150,.4);background:rgba(0,200,150,.04);}
+.lcard.special-lv{border-color:rgba(245,197,24,.5);background:rgba(245,197,24,.05);}
+.lnum{width:42px;height:42px;border-radius:10px;background:#1C1C28;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.lcard.done .lnum{background:rgba(0,200,150,.15);}
+.linfo{flex:1;min-width:0;}
+.ltitle{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lmeta{font-size:11px;color:#555;margin-top:2px;}
+.ltag{font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:100px;text-transform:uppercase;flex-shrink:0;}
+.t-easy{background:rgba(0,200,150,.15);color:#00C896;}
+.t-medium{background:rgba(245,197,24,.15);color:#F5C518;}
+.t-hard{background:rgba(255,75,75,.15);color:#FF4B4B;}
+.t-boss{background:rgba(180,0,255,.15);color:#C070FF;}
+.t-special{background:rgba(245,197,24,.2);color:#F5C518;}
+
+/* ── GAME ── */
+#game{padding:0;justify-content:flex-start;}
+.game-top{width:100%;max-width:420px;padding:48px 20px 16px;display:flex;align-items:center;gap:14px;}
+.back-btn{width:36px;height:36px;border-radius:9px;background:#12121A;border:1px solid #1C1C28;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;}
+.prog-wrap{flex:1;}
+.prog-track{height:3px;background:#1C1C28;border-radius:2px;overflow:hidden;}
+.prog-bar{height:100%;background:#F5C518;border-radius:2px;transition:width .5s;}
+.prog-txt{font-size:10px;color:#555;margin-top:5px;letter-spacing:1px;}
+.bal-area{width:100%;max-width:420px;padding:0 20px 16px;}
+.bal-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;line-height:1;}
+.bal-change{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;}
+.change-up{background:rgba(0,200,150,.15);color:#00C896;}
+.change-dn{background:rgba(255,75,75,.15);color:#FF4B4B;}
+.sit-wrap{width:100%;max-width:420px;padding:0 20px 14px;}
+.sit-box{background:#12121A;border:1px solid #1C1C28;border-radius:18px;padding:22px;}
+.sit-emoji{font-size:36px;display:block;margin-bottom:12px;}
+.sit-ctx{font-size:11px;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.sit-q{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;line-height:1.35;}
+.choices-wrap{width:100%;max-width:420px;padding:0 20px;display:flex;flex-direction:column;gap:10px;}
+.choice{background:#12121A;border:1.5px solid #1C1C28;border-radius:14px;padding:15px 16px;cursor:pointer;transition:all .22s;display:flex;gap:12px;align-items:flex-start;}
+.choice:hover{border-color:#F5C518;background:rgba(245,197,24,.04);}
+.choice.good{border-color:#00C896!important;background:rgba(0,200,150,.07)!important;}
+.choice.bad{border-color:#FF4B4B!important;background:rgba(255,75,75,.07)!important;}
+.choice-key{width:28px;height:28px;border-radius:7px;background:#1C1C28;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.choice-body{flex:1;}
+.choice-title{font-size:14px;font-weight:600;line-height:1.3;}
+.choice-detail{font-size:12px;color:#555;margin-top:3px;line-height:1.4;}
+
+/* ── RESULT ── */
+#result{justify-content:center;gap:12px;text-align:center;}
+.res-emoji{font-size:64px;}
+.res-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;}
+.res-bal{font-family:'Playfair Display',serif;font-size:46px;font-weight:900;}
+.res-bal.great{color:#00C896;}
+.res-bal.ok{color:#F5C518;}
+.res-bal.bad{color:#FF4B4B;}
+.life-card{background:#12121A;border:1px solid #1C1C28;border-radius:16px;padding:20px;width:100%;max-width:340px;}
+.life-lbl{font-size:10px;color:#555;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.life-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+.life-desc{font-size:13px;color:#666;line-height:1.6;}
+.res-score{font-size:13px;color:#555;}
+.res-score strong{color:#F0EEE8;}
+.res-btns{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px;}
+
+/* ── REFERRAL ── */
+#referral{justify-content:center;gap:14px;text-align:center;}
+.ref-box{background:#12121A;border:1px solid #1C1C28;border-radius:16px;padding:20px;width:100%;max-width:320px;}
+.ref-code{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:#F5C518;letter-spacing:4px;margin:10px 0;}
+.ref-prog{height:6px;background:#1C1C28;border-radius:3px;overflow:hidden;margin:12px 0 6px;}
+.ref-fill{height:100%;background:#F5C518;border-radius:3px;transition:width .5s;}
+.ref-cnt{font-size:13px;color:#666;}
+.rewards-box{background:#12121A;border:1px solid #1C1C28;border-radius:14px;padding:16px;width:100%;max-width:320px;text-align:left;}
+.reward-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;}
+.reward-val{color:#F5C518;font-weight:600;}
+
+/* ── LEADERBOARD ── */
+#leaderboard{justify-content:flex-start;padding-top:60px;gap:10px;}
+.lb-row{width:100%;max-width:360px;background:#12121A;border:1px solid #1C1C28;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.lb-rank{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;width:28px;text-align:center;flex-shrink:0;}
+.rank-1{color:#F5C518;}
+.rank-2{color:#C0C0C0;}
+.rank-3{color:#CD7F32;}
+.lb-info{flex:1;}
+.lb-name{font-size:14px;font-weight:600;}
+.lb-lvl{font-size:11px;color:#555;}
+.lb-bal{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#00C896;}
+
+/* ── SHARED ── */
+.pg-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;text-align:center;}
+.pg-sub{font-size:13px;color:#666;text-align:center;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-80px);opacity:0}}
+.anim-pop{animation:pop .3s cubic-bezier(.34,1.56,.64,1) both;}
+.float-coin{position:fixed;pointer-events:none;font-size:24px;z-index:999;animation:floatUp .9s ease forwards;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="page active" id="splash">
+  <div class="logo">Money<span>Mind</span></div>
+  <div class="tagline">India's Financial Street Game</div>
+  <div class="divider"></div>
+  <div class="splash-sub">50 real Indian money situations. Every choice has a consequence.</div>
+  <button class="btn btn-gold" onclick="show('language')">Play Now →</button>
+  <button class="btn btn-dark" onclick="show('leaderboard')">🏆 Leaderboard</button>
+</div>
+
+<!-- LANGUAGE -->
+<div class="page" id="language">
+  <div class="pg-title">Choose Language</div>
+  <div class="pg-sub">Select your preferred language</div>
+  <div class="lang-grid">
+    <div class="lang-card sel" onclick="pickLang(this)"><span class="flag">🇮🇳</span><span class="lname">English</span><span class="native">English</span></div>
+    <div class="lang-card" onclick="pickLang(this)"><span class="flag">🇮🇳</span><span class="lname">Hindi</span><span class="native">हिंदी</span></div>
+    <div class="lang-card" onclick="pickLang(this)"><span class="flag">🇮🇳</span><span class="lname">Marathi</span><span class="native">मराठी</span></div>
+    <div class="lang-card" onclick="pickLang(this)"><span class="flag">🇮🇳</span><span class="lname">Telugu</span><span class="native">తెలుగు</span></div>
+  </div>
+  <button class="btn btn-gold" onclick="show('home')">Continue →</button>
+  <button class="btn btn-dark" onclick="show('splash')">← Back</button>
+</div>
+
+<!-- HOME -->
+<div class="page" id="home">
+  <div class="home-header">
+    <div>
+      <div class="bal-label">Total Balance</div>
+      <div class="bal-big" id="home-bal">₹0</div>
+    </div>
+    <div class="menu-btn" onclick="show('referral')"><span></span><span></span><span></span></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><span class="stat-val" id="s-lvl">0</span><span class="stat-lbl">Levels</span></div>
+    <div class="stat-box"><span class="stat-val" id="s-win">0%</span><span class="stat-lbl">Win Rate</span></div>
+    <div class="stat-box"><span class="stat-val" id="s-streak">0🔥</span><span class="stat-lbl">Streak</span></div>
+  </div>
+  <div class="section-label">All Levels</div>
+  <div class="levels-wrap" id="levels-wrap"></div>
+</div>
+
+<!-- GAME -->
+<div class="page" id="game">
+  <div class="game-top">
+    <div class="back-btn" onclick="show('home')">←</div>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+      <div class="prog-txt" id="prog-txt">Round 1 of 5</div>
+    </div>
+  </div>
+  <div class="bal-area">
+    <div class="bal-num" id="game-bal">₹0</div>
+    <span class="bal-change" id="bal-change" style="display:none"></span>
+  </div>
+  <div class="sit-wrap">
+    <div class="sit-box" id="sit-box">
+      <span class="sit-emoji" id="sit-emoji">💰</span>
+      <div class="sit-ctx" id="sit-ctx">Situation</div>
+      <div class="sit-q" id="sit-q">Question</div>
+    </div>
+  </div>
+  <div class="choices-wrap" id="choices-wrap"></div>
+</div>
+
+<!-- RESULT -->
+<div class="page" id="result">
+  <div class="res-emoji" id="r-emoji">🎉</div>
+  <div class="res-title" id="r-title">Smart Player!</div>
+  <div class="res-bal" id="r-bal">₹0</div>
+  <div class="life-card anim-pop">
+    <div class="life-lbl">Your Lifestyle</div>
+    <div class="life-title" id="r-life-title">Stable Player</div>
+    <div class="life-desc" id="r-life-desc">Description</div>
+  </div>
+  <div class="res-score" id="r-score"></div>
+  <div class="res-btns">
+    <button class="btn btn-gold" onclick="nextLevel()">Next Level →</button>
+    <button class="btn btn-dark" onclick="shareResult()">Share Result 📤</button>
+    <button class="btn btn-dark" onclick="show('home')">← Home</button>
+  </div>
+</div>
+
+<!-- REFERRAL -->
+<div class="page" id="referral">
+  <div class="pg-title">Refer & Unlock</div>
+  <div class="pg-sub">Refer 5 friends to unlock 🌟 Billionaire Level</div>
+  <div class="ref-box">
+    <div style="font-size:12px;color:#555;">Your Code</div>
+    <div class="ref-code" id="ref-code">ACE2025</div>
+    <div class="ref-prog"><div class="ref-fill" id="ref-fill" style="width:0%"></div></div>
+    <div class="ref-cnt" id="ref-cnt">0 / 5 friends</div>
+  </div>
+  <div class="rewards-box">
+    <div style="font-size:10px;color:#555;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Rewards</div>
+    <div class="reward-row"><span>1 referral</span><span class="reward-val">+₹10,000 bonus</span></div>
+    <div class="reward-row"><span>3 referrals</span><span class="reward-val">Double XP week</span></div>
+    <div class="reward-row"><span>5 referrals</span><span class="reward-val">🌟 Billionaire Level</span></div>
+  </div>
+  <button class="btn btn-gold" onclick="fakeRefer()">Invite a Friend 📲</button>
+  <button class="btn btn-dark" onclick="show('home')">← Back</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="leaderboard">
+  <div class="pg-title">🏆 Leaderboard</div>
+  <div class="pg-sub">Top players this week</div>
+  <div id="lb-wrap" style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+  <button class="btn btn-dark" onclick="show('splash')" style="max-width:320px;margin-top:16px;">← Back</button>
+</div>
+
+<script>
+// ── STATE ──
+const G = {
+  refs: 0,
+  progress: {}, // levelId -> {finalBal, good, total}
+  streak: 0,
+};
+let CL = null; // current level
+let roundIdx = 0;
+let balance = 0;
+let goodCount = 0;
+
+// ── LEVELS ──
+const LEVELS = [
+  {id:1,title:"First Pocket Money",icon:"💸",start:5000,tag:"easy",rounds:[
+    {ctx:"Mom gave you ₹5,000",q:"What do you do first?",
+     a:{text:"Buy new sneakers",detail:"Trendy but gone in a month",delta:-3000,good:false},
+     b:{text:"Put ₹3,000 in piggy bank first",detail:"Save first, spend later",delta:500,good:true}},
+    {ctx:"You saved ₹2,000",q:"Friend wants ₹1,500 loan, no contract",
+     a:{text:"Give it, he's your bestie",detail:"No contract = no guarantee",delta:-1500,good:false},
+     b:{text:"Politely refuse",detail:"Protecting your savings",delta:200,good:true}},
+    {ctx:"You scored 95% in exams",q:"Papa offers reward. What do you ask for?",
+     a:{text:"₹2,000 gaming credits",detail:"Gone in 2 days",delta:-2000,good:false},
+     b:{text:"Ask him to open a bank account",detail:"Your first real savings account!",delta:2000,good:true}},
+    {ctx:"Weekend free",q:"How to spend Sunday?",
+     a:{text:"Order food delivery ₹600",detail:"Convenience has a price",delta:-600,good:false},
+     b:{text:"Cook at home, save the money",detail:"Skills + savings = win",delta:300,good:true}},
+    {ctx:"End of month",q:"You have ₹4,500 left",
+     a:{text:"Spend it all on fun, YOLO",detail:"Month restart at zero",delta:-4500,good:false},
+     b:{text:"Save ₹3,000 for next month",detail:"Future you says thank you",delta:1000,good:true}},
+  ]},
+  {id:2,title:"Canteen Dilemma",icon:"🍔",start:500,tag:"easy",rounds:[
+    {ctx:"School canteen, every day",q:"Lunch budget: ₹100/day?",
+     a:{text:"Samosa + juice every day",detail:"₹100 × 25 days = ₹2,500/month",delta:-100,good:false},
+     b:{text:"Home tiffin most days",detail:"Save ₹2,000+ per month",delta:50,good:true}},
+    {ctx:"Friend's birthday lunch",q:"Going out to eat",
+     a:{text:"Order whatever looks good ~₹400",detail:"One meal, one day's savings gone",delta:-400,good:false},
+     b:{text:"Set ₹150 limit and stick to it",detail:"Enjoy without regret",delta:-150,good:true}},
+    {ctx:"Hungry between classes",q:"Snack attack",
+     a:{text:"Vending machine chips ₹60",detail:"Overpriced junk",delta:-60,good:false},
+     b:{text:"Fruit from bag you packed",detail:"Free + healthy",delta:0,good:true}},
+    {ctx:"Friends at cafe after school",q:"Everyone ordering fancy drinks",
+     a:{text:"Cafe latte ₹250, FOMO is real",detail:"Daily habit = ₹7,500/month",delta:-250,good:false},
+     b:{text:"Just water or skip it",detail:"Real friends don't care",delta:0,good:true}},
+    {ctx:"Month end review",q:"How much did you spend on food?",
+     a:{text:"Have no idea, didn't track",detail:"Unknown expenses always grow",delta:-200,good:false},
+     b:{text:"Tracked everything, made a food budget",detail:"Awareness = control",delta:200,good:true}},
+  ]},
+  {id:3,title:"Phone Upgrade Trap",icon:"📱",start:15000,tag:"easy",rounds:[
+    {ctx:"Your phone is 2 years old",q:"New iPhone just launched",
+     a:{text:"Buy on EMI ₹3,000/month",detail:"Paying interest on depreciating asset",delta:-8000,good:false},
+     b:{text:"Wait 6 months for price drop",detail:"Same phone, 20% cheaper",delta:0,good:true}},
+    {ctx:"Camera is slightly worse than new phones",q:"Should you upgrade just for camera?",
+     a:{text:"Upgrade now, content is king",detail:"Marketing got you",delta:-12000,good:false},
+     b:{text:"Buy a clip-on lens ₹800",detail:"Same result, 15× cheaper",delta:-800,good:true}},
+    {ctx:"Old phone trade-in",q:"Exchange counter offers ₹3,000",
+     a:{text:"Accept immediately",detail:"Rushed = low value",delta:3000,good:false},
+     b:{text:"Sell on OLX yourself for ₹6,000",detail:"Same phone, double money",delta:6000,good:true}},
+    {ctx:"New phone in hand",q:"Accessories time!",
+     a:{text:"Case + guard + earbuds = ₹4,000",detail:"Phone cost just ballooned",delta:-4000,good:false},
+     b:{text:"Basic case ₹200, that's it",detail:"Protection without excess",delta:-200,good:true}},
+    {ctx:"1 year later, phone still works great",q:"New model launched again",
+     a:{text:"Upgrade again, FOMO!",detail:"Upgrade cycle trap",delta:-10000,good:false},
+     b:{text:"Use it 2 more years",detail:"Saved ₹10,000+ right there",delta:3000,good:true}},
+  ]},
+  {id:4,title:"First Salary",icon:"💼",start:25000,tag:"easy",rounds:[
+    {ctx:"First salary: ₹25,000",q:"Day 1 with salary. First move?",
+     a:{text:"Buy something you always wanted",detail:"Lifestyle inflation starts here",delta:-8000,good:false},
+     b:{text:"Set up a 50-30-20 budget first",detail:"Needs-Wants-Savings from day 1",delta:0,good:true}},
+    {ctx:"Finding a room near office",q:"Two room options",
+     a:{text:"Nice 1BHK alone ₹15,000/month",detail:"60% of income on rent!",delta:-15000,good:false},
+     b:{text:"PG with 2 friends ₹5,500/month",detail:"Save ₹9,500/month difference",delta:-5500,good:true}},
+    {ctx:"Office lunch situation",q:"What's your daily lunch plan?",
+     a:{text:"Swiggy every day ₹250/day",detail:"₹6,000/month on delivery",delta:-6000,good:false},
+     b:{text:"Tiffin service ₹80/day",detail:"₹2,000/month, saves ₹4,000",delta:-2000,good:true}},
+    {ctx:"End of first month",q:"₹5,000 left. What to do?",
+     a:{text:"Weekend trip with friends",detail:"Fun but savings = ₹0",delta:-5000,good:false},
+     b:{text:"Start SIP of ₹3,000/month",detail:"First investment ever!",delta:2000,good:true}},
+    {ctx:"Tax time arrives",q:"Income tax filing",
+     a:{text:"Ignore it, figure later",detail:"Penalty + stress later",delta:-2000,good:false},
+     b:{text:"File yourself on ClearTax for free",detail:"Know your money, save taxes",delta:1500,good:true}},
+  ]},
+  {id:5,title:"Festival Season",icon:"🪔",start:20000,tag:"easy",rounds:[
+    {ctx:"Diwali is here",q:"Family expects gifts from you",
+     a:{text:"Buy expensive gifts for everyone",detail:"₹8,000 in one day",delta:-8000,good:false},
+     b:{text:"Homemade sweets + notes ₹500",detail:"More personal, way cheaper",delta:-500,good:true}},
+    {ctx:"Flipkart Big Billion Day sale",q:"Should you shop?",
+     a:{text:"Buy 5 things that look good",detail:"Sale psychology got you",delta:-6000,good:false},
+     b:{text:"Only buy things on wishlist >30 days",detail:"Avoid impulse trap",delta:-1000,good:true}},
+    {ctx:"Crackers with friends",q:"Friends spending ₹2,000 each",
+     a:{text:"Match their spending",detail:"Peer pressure = financial pressure",delta:-2000,good:false},
+     b:{text:"Set your own ₹300 limit",detail:"Your money, your rules",delta:-300,good:true}},
+    {ctx:"Relatives visiting",q:"They expect full hospitality",
+     a:{text:"Order restaurant food for all ₹5,000",detail:"One evening, huge cost",delta:-5000,good:false},
+     b:{text:"Cook at home with family ₹800",detail:"More love, less cost",delta:-800,good:true}},
+    {ctx:"Credit card bill arrives",q:"You spent ₹12,000 on card",
+     a:{text:"Pay minimum ₹1,200 only",detail:"Interest trap begins — 40% APR",delta:-3000,good:false},
+     b:{text:"Pay full bill immediately",detail:"Zero interest, zero stress",delta:0,good:true}},
+  ]},
+  {id:6,title:"Stock Market Fever",icon:"📈",start:50000,tag:"medium",rounds:[
+    {ctx:"Neighbour made ₹1L in stocks",q:"You want in. What do you do?",
+     a:{text:"Put ₹40,000 in a hot tip stock",detail:"Random tip = gambling",delta:-25000,good:false},
+     b:{text:"Invest ₹5,000 in index fund first",detail:"Learn before going big",delta:3000,good:true}},
+    {ctx:"Market crashes 10%",q:"Your portfolio is in red",
+     a:{text:"Panic sell everything",detail:"You locked in the loss",delta:-4500,good:false},
+     b:{text:"Stay calm, don't check daily",detail:"Long term always recovers",delta:2000,good:true}},
+    {ctx:"Friend says buy crypto",q:"Bitcoin is pumping hard",
+     a:{text:"Put ₹20,000 in Bitcoin now",detail:"Buy high, sell low classic",delta:-12000,good:false},
+     b:{text:"Max 5% of portfolio = ₹2,500",detail:"High risk = small allocation",delta:2000,good:true}},
+    {ctx:"Stock picker app ad",q:"Promises 40% monthly returns",
+     a:{text:"Subscribe ₹4,999/month",detail:"No one beats market consistently",delta:-5000,good:false},
+     b:{text:"Report as scam, close app",detail:"Too good to be true = scam",delta:0,good:true}},
+    {ctx:"1 year later: index fund +12%",q:"What now?",
+     a:{text:"Withdraw gains and spend",detail:"Compounding needs time",delta:-3000,good:false},
+     b:{text:"Reinvest all gains",detail:"Compound interest magic begins",delta:8000,good:true}},
+  ]},
+  {id:7,title:"UPI Scam Alert",icon:"⚠️",start:30000,tag:"medium",rounds:[
+    {ctx:"WhatsApp message received",q:"'Win ₹10,000 - click UPI link'",
+     a:{text:"Click link and enter PIN",detail:"Phishing scam. Money gone instantly.",delta:-15000,good:false},
+     b:{text:"Block and report the number",detail:"UPI PIN = only for sending, never receiving",delta:0,good:true}},
+    {ctx:"You need to receive ₹500",q:"Person shows you a QR code",
+     a:{text:"Scan the QR they show you",detail:"Scanning = YOU pay, not receive",delta:-500,good:false},
+     b:{text:"Ask them to scan YOUR QR code",detail:"QR logic: you scan = you pay",delta:500,good:true}},
+    {ctx:"'Bank verification' call",q:"Caller wants your OTP",
+     a:{text:"Share the OTP to 'verify'",detail:"Banks NEVER ask OTP. Classic scam.",delta:-20000,good:false},
+     b:{text:"Hang up, call bank directly",detail:"Always verify through official numbers",delta:0,good:true}},
+    {ctx:"Online buyer overpays",q:"Buyer sends ₹5,000 extra 'by mistake'",
+     a:{text:"Refund the extra ₹5,000",detail:"Fake payment. You lose ₹5,000.",delta:-5000,good:false},
+     b:{text:"Check actual bank balance first",detail:"If no money received, no refund",delta:0,good:true}},
+    {ctx:"Friend's urgent request on WhatsApp",q:"'Emergency! Transfer ₹8,000 now'",
+     a:{text:"Transfer immediately",detail:"Hacked account scam",delta:-8000,good:false},
+     b:{text:"Call friend directly to verify",detail:"Always voice-verify urgent money requests",delta:0,good:true}},
+  ]},
+  {id:8,title:"Side Hustle Grind",icon:"⚡",start:35000,tag:"medium",rounds:[
+    {ctx:"First freelance client",q:"Offers ₹5,000 for a logo. No contract.",
+     a:{text:"Accept verbally, start work",detail:"No contract = no protection",delta:2500,good:false},
+     b:{text:"Send a simple agreement + 50% advance",detail:"Protect your time and money",delta:5000,good:true}},
+    {ctx:"Client wants 10 revision rounds",q:"Project was for ₹3,000",
+     a:{text:"Do all revisions to keep them happy",detail:"You're losing money per hour",delta:-1000,good:false},
+     b:{text:"Charge ₹500 per extra revision",detail:"Scope creep must be billed",delta:3000,good:true}},
+    {ctx:"3 clients want work this week",q:"All urgent, all big",
+     a:{text:"Accept all 3, figure it out",detail:"Quality drops, reputation suffers",delta:2000,good:false},
+     b:{text:"Take 2, waitlist 3rd with a timeline",detail:"Better quality = better referrals",delta:8000,good:true}},
+    {ctx:"Earned ₹3 lakh this year",q:"Income tax on freelance?",
+     a:{text:"Don't declare it, who'll know",detail:"Tax notice + penalty later",delta:-15000,good:false},
+     b:{text:"File ITR with freelance income declared",detail:"Legal + deductible expenses too",delta:-5000,good:true}},
+    {ctx:"₹15,000 design course opportunity",q:"Invest in skill upgrade?",
+     a:{text:"Feels expensive, skip it",detail:"Skills compound like interest",delta:0,good:false},
+     b:{text:"Invest, earn 3× more within a year",detail:"Education ROI beats everything",delta:30000,good:true}},
+  ]},
+  {id:9,title:"Credit Card Games",icon:"💳",start:60000,tag:"medium",rounds:[
+    {ctx:"First credit card: ₹1 lakh limit",q:"How do you treat the limit?",
+     a:{text:"Feel rich, spend freely",detail:"The limit is NOT your money",delta:-30000,good:false},
+     b:{text:"Use only 30% max = ₹30,000",detail:"Low utilization = good credit score",delta:0,good:true}},
+    {ctx:"Bill arrives: ₹40,000",q:"Cash is tight this month",
+     a:{text:"Pay minimum ₹2,000 only",detail:"40% interest on remaining. Debt trap.",delta:-15000,good:false},
+     b:{text:"Pay full bill immediately",detail:"Zero interest. Credit score goes up.",delta:0,good:true}},
+    {ctx:"5% cashback offer this month",q:"Should you spend more to earn cashback?",
+     a:{text:"Spend ₹10,000 to earn ₹500 back",detail:"You lost ₹9,500 to save ₹500",delta:-5000,good:false},
+     b:{text:"Buy only what you planned anyway",detail:"Cashback on real needs = real savings",delta:1500,good:true}},
+    {ctx:"₹30,000 purchase available on EMI",q:"0% EMI for 6 months",
+     a:{text:"Buy now, will manage later",detail:"Future you will struggle",delta:-5000,good:false},
+     b:{text:"Only buy if you have full amount saved",detail:"0% EMI = fine if you can pay cash",delta:0,good:true}},
+    {ctx:"50,000 reward points accumulated",q:"How to redeem?",
+     a:{text:"Redeem for gadgets at store",detail:"Points worth 50p each here",delta:2000,good:false},
+     b:{text:"Redeem for flight or hotel",detail:"Points worth ₹1+ each here",delta:8000,good:true}},
+  ]},
+  {id:10,title:"Emergency Fund",icon:"🆘",start:45000,tag:"medium",rounds:[
+    {ctx:"Job seems stable and good",q:"Build emergency fund?",
+     a:{text:"Invest all savings in market",detail:"Invested ≠ liquid. Big difference.",delta:5000,good:false},
+     b:{text:"Keep 6 months expenses liquid first",detail:"₹30,000 in savings account minimum",delta:0,good:true}},
+    {ctx:"Papa needs ₹40,000 surgery",q:"No insurance, need money fast",
+     a:{text:"Take personal loan at 18%",detail:"One illness wipes years of savings",delta:-50000,good:false},
+     b:{text:"Emergency fund covers it",detail:"That's exactly what it's for",delta:-40000,good:true}},
+    {ctx:"Got laid off suddenly",q:"Next paycheck uncertain",
+     a:{text:"No emergency fund, panic sell investments",detail:"Forced selling at worst time",delta:-20000,good:false},
+     b:{text:"Emergency fund covers 4 months",detail:"Time to find right job without desperation",delta:0,good:true}},
+    {ctx:"Bike breakdown: repair ₹18,000",q:"Pay how?",
+     a:{text:"Put on credit card, pay later",detail:"Interest + fees add up",delta:-22000,good:false},
+     b:{text:"Pay from emergency fund",detail:"Rebuilt it next month",delta:-18000,good:true}},
+    {ctx:"Emergency fund now empty",q:"How to rebuild?",
+     a:{text:"Will do it eventually",detail:"Next emergency will hurt",delta:0,good:false},
+     b:{text:"Automate ₹3,000/month rebuild",detail:"6 months to fully restored",delta:3000,good:true}},
+  ]},
+  {id:11,title:"Business Idea",icon:"🚀",start:80000,tag:"medium",rounds:[
+    {ctx:"You have a tiffin service idea",q:"Launch strategy?",
+     a:{text:"Quit job, go full time immediately",detail:"No runway, maximum risk",delta:-40000,good:false},
+     b:{text:"Test with 5 customers on weekends",detail:"Validate before going all in",delta:5000,good:true}},
+    {ctx:"Need a commercial kitchen",q:"Equipment cost: ₹40,000",
+     a:{text:"Buy brand new on loan",detail:"Debt before revenue = danger",delta:-40000,good:false},
+     b:{text:"Rent kitchen space ₹3,000/month",detail:"No capex, test demand first",delta:-3000,good:true}},
+    {ctx:"Tiffin cost ₹60 to make",q:"What price to sell at?",
+     a:{text:"₹65 to undercut competition",detail:"5% margin = no room for anything",delta:500,good:false},
+     b:{text:"₹100 with quality positioning",detail:"40% margin = sustainable business",delta:8000,good:true}},
+    {ctx:"20 customers, growing fast",q:"Hire a full-time cook?",
+     a:{text:"Hire full-time at ₹15,000/month",detail:"Revenue doesn't support it yet",delta:-15000,good:false},
+     b:{text:"Part-timer at ₹200/day",detail:"Scale costs with revenue",delta:5000,good:true}},
+    {ctx:"Corporate order: 100 tiffins/day",q:"Accept at any price for volume?",
+     a:{text:"Accept at ₹65/tiffin to get the deal",detail:"High volume, low margin = loss",delta:-5000,good:false},
+     b:{text:"Negotiate minimum ₹85/tiffin",detail:"Volume + margin = real success",delta:40000,good:true}},
+  ]},
+  {id:12,title:"Peer Pressure Spending",icon:"👥",start:25000,tag:"medium",rounds:[
+    {ctx:"Friends planning expensive dinner",q:"₹2,000 per head restaurant",
+     a:{text:"Go along, FOMO is real",detail:"FOMO is the most expensive feeling",delta:-2000,good:false},
+     b:{text:"Suggest cheaper place honestly",detail:"Real friends adjust, fake ones don't",delta:-300,good:true}},
+    {ctx:"Group trip to Maldives planned",q:"₹80,000 per person",
+     a:{text:"Book on credit, figure later",detail:"Trip debt takes months to clear",delta:-80000,good:false},
+     b:{text:"Propose Goa instead ₹15,000",detail:"Equally fun, fraction of cost",delta:-15000,good:true}},
+    {ctx:"Every colleague now has a car",q:"Should you take a car loan?",
+     a:{text:"Loan it. Don't want to feel left out.",detail:"Car EMI + fuel + insurance = ₹20k/month",delta:-20000,good:false},
+     b:{text:"Uber/Metro saves ₹15,000/month",detail:"Do the math, not the flex",delta:0,good:true}},
+    {ctx:"₹15,000 sneakers everyone has",q:"Buy to fit in?",
+     a:{text:"Buy to belong",detail:"₹15,000 = 3 months of investment",delta:-15000,good:false},
+     b:{text:"Wear what you have, confidently",detail:"Confidence > conformity",delta:3000,good:true}},
+    {ctx:"Friend got promoted and is flaunting",q:"You feel financially behind",
+     a:{text:"Overspend to signal your success too",detail:"Performative wealth is borrowed",delta:-10000,good:false},
+     b:{text:"Focus on your own trajectory",detail:"Comparison is the thief of progress",delta:5000,good:true}},
+  ]},
+  {id:13,title:"Insurance Ignorance",icon:"🛡️",start:40000,tag:"medium",rounds:[
+    {ctx:"You just started earning",q:"Agent offers term life insurance",
+     a:{text:"I'm young, will do it later",detail:"Later = more expensive, always",delta:0,good:false},
+     b:{text:"Buy ₹1 crore cover at ₹600/month",detail:"Cheapest when young and healthy",delta:-600,good:true}},
+    {ctx:"Appendix surgery needed",q:"₹80,000 bill. Have insurance?",
+     a:{text:"No insurance, pay from savings",detail:"One illness wipes years of savings",delta:-80000,good:false},
+     b:{text:"File claim on health insurance",detail:"That's why insurance exists",delta:-5000,good:true}},
+    {ctx:"Bike insurance renewal ₹3,000",q:"Skip it to save money?",
+     a:{text:"Skip it, nothing will happen",detail:"One accident = ₹50,000+ liability",delta:0,good:false},
+     b:{text:"Renew with zero depreciation cover",detail:"Full protection worth every rupee",delta:-3500,good:true}},
+    {ctx:"Banker offers ULIP plan",q:"Insurance + investment combo",
+     a:{text:"Sounds great, buy ₹50,000/year",detail:"Worst of both worlds. High charges.",delta:-50000,good:false},
+     b:{text:"Separate: term plan + mutual fund",detail:"Pure products always outperform",delta:-20000,good:true}},
+    {ctx:"Critical illness rider offer",q:"₹200/month extra on health policy",
+     a:{text:"Skip, seems unnecessary",detail:"Cancer treatment = ₹10-20 lakh",delta:0,good:false},
+     b:{text:"Add it. ₹10L cover for ₹200/month.",detail:"Best insurance ROI possible",delta:-200,good:true}},
+  ]},
+  {id:14,title:"Mutual Fund Mastery",icon:"📊",start:100000,tag:"hard",rounds:[
+    {ctx:"Starting investment journey",q:"Which fund type first?",
+     a:{text:"Small cap for max returns",detail:"Most volatile, wrong for beginners",delta:-20000,good:false},
+     b:{text:"Large cap index fund",detail:"Stable, low cost, proven track record",delta:15000,good:true}},
+    {ctx:"Market down 30%",q:"Your SIP portfolio is in red",
+     a:{text:"Stop SIP, wait for recovery",detail:"Worst move. Missing cheap units.",delta:-10000,good:false},
+     b:{text:"Increase SIP if possible",detail:"Buying more units at discount",delta:30000,good:true}},
+    {ctx:"Same fund: Direct vs Regular plan",q:"Which to choose?",
+     a:{text:"Regular through agent, it's easier",detail:"1.5% extra fees = ₹40L lost over 20 years",delta:-20000,good:false},
+     b:{text:"Direct plan on Groww or Coin",detail:"0.5-1% more returns annually",delta:20000,good:true}},
+    {ctx:"Tax saving season March",q:"Which 80C instrument?",
+     a:{text:"FD at 6.5% for safety",detail:"Fully taxable, lower returns",delta:9000,good:false},
+     b:{text:"ELSS fund: tax saving + 12% avg returns",detail:"Tax saving AND market returns",delta:18000,good:true}},
+    {ctx:"Equity went from 70% to 85%",q:"Portfolio imbalanced. What to do?",
+     a:{text:"Let it run, more equity = more returns",detail:"Risk now too high for your profile",delta:10000,good:false},
+     b:{text:"Sell equity, buy debt to rebalance",detail:"Discipline beats chasing returns",delta:25000,good:true}},
+  ]},
+  {id:15,title:"Tax Planning",icon:"📋",start:150000,tag:"hard",rounds:[
+    {ctx:"March 31 approaching",q:"₹1.5L 80C limit unused",
+     a:{text:"Random last-minute LIC policy",detail:"High commission, poor returns",delta:-20000,good:false},
+     b:{text:"ELSS fund for 80C",detail:"Best tax saving + investment combo",delta:15000,good:true}},
+    {ctx:"Paying rent but not claiming HRA",q:"Should you claim it?",
+     a:{text:"Too complicated to bother",detail:"Losing ₹50,000+ tax benefit yearly",delta:-50000,good:false},
+     b:{text:"Submit rent receipts to employer",detail:"Simple claim, massive savings",delta:50000,good:true}},
+    {ctx:"New tax regime offered",q:"Old vs new: which to choose?",
+     a:{text:"Pick without calculating",detail:"Wrong choice costs thousands",delta:-20000,good:false},
+     b:{text:"Calculate both carefully, pick better",detail:"30 minutes saves ₹30,000",delta:30000,good:true}},
+    {ctx:"Home loan EMI running",q:"Claiming section 24 deduction?",
+     a:{text:"Not claiming it",detail:"₹2 lakh interest deduction wasted",delta:-40000,good:false},
+     b:{text:"Claim under section 24 and 80C",detail:"Double tax benefit on home loans",delta:40000,good:true}},
+    {ctx:"Freelance income ₹8 lakh this year",q:"Advance tax required?",
+     a:{text:"Pay all tax in March",detail:"Interest penalty for late advance tax",delta:-15000,good:false},
+     b:{text:"Pay quarterly advance tax",detail:"Zero penalty, planned outflow",delta:0,good:true}},
+  ]},
+  {id:16,title:"Retirement Planning",icon:"🌅",start:200000,tag:"hard",rounds:[
+    {ctx:"Age 25: retirement seems far away",q:"Start NPS now?",
+     a:{text:"Too early, will think at 35",detail:"10 years of compounding lost forever",delta:0,good:false},
+     b:{text:"Start ₹3,000/month NPS now",detail:"₹3k/month at 25 = ₹5 crore at 60",delta:30000,good:true}},
+    {ctx:"Employer offers EPF contribution",q:"Add voluntary PF on top?",
+     a:{text:"Minimum only, need cash now",detail:"VPF gives 8.1% tax-free returns",delta:5000,good:false},
+     b:{text:"Max VPF contributions",detail:"Best guaranteed tax-free return in India",delta:20000,good:true}},
+    {ctx:"Retirement corpus target",q:"How much do you need?",
+     a:{text:"₹1 crore should be enough",detail:"Inflation: ₹1 crore today = ₹30L in 30 years",delta:0,good:false},
+     b:{text:"25× annual expenses minimum",detail:"Inflation-adjusted retirement planning",delta:50000,good:true}},
+    {ctx:"Bonus received: ₹1 lakh",q:"How to use it?",
+     a:{text:"International trip, you deserve it",detail:"Loan/EMIs still running at 11%",delta:-100000,good:false},
+     b:{text:"Prepay loan principal",detail:"Save ₹30,000+ in interest",delta:30000,good:true}},
+    {ctx:"All loans fully paid off",q:"EMI amount now free. What next?",
+     a:{text:"Increase lifestyle",detail:"Lifestyle inflation kills wealth quietly",delta:-18000,good:false},
+     b:{text:"Redirect EMI to SIP investments",detail:"Now you're building real wealth",delta:30000,good:true}},
+  ]},
+  {id:17,title:"Property Investment",icon:"🏗️",start:500000,tag:"hard",rounds:[
+    {ctx:"Under-construction flat offer",q:"₹40L flat, possession in 3 years",
+     a:{text:"Book with full payment now",detail:"Builder delays = 80% probability",delta:-400000,good:false},
+     b:{text:"Buy only ready-to-move property",detail:"No possession risk, immediate rental",delta:-100000,good:true}},
+    {ctx:"Rental yield check",q:"₹40L property, rent ₹12,000/month",
+     a:{text:"Happy with 3.6% rental yield",detail:"FD gives more with zero headache",delta:12000,good:false},
+     b:{text:"Negotiate higher rent or reinvest",detail:"Know your opportunity cost",delta:30000,good:true}},
+    {ctx:"Property tax bill arrives",q:"Ignore or pay?",
+     a:{text:"Ignore, pay later",detail:"Penalty + legal notice incoming",delta:-15000,good:false},
+     b:{text:"Pay on time, claim income tax deduction",detail:"Tax deductible under section 24",delta:-8000,good:true}},
+    {ctx:"Renovation needed",q:"₹3 lakh or ₹30,000?",
+     a:{text:"Full renovation ₹3 lakh",detail:"ROI doesn't justify it",delta:-300000,good:false},
+     b:{text:"Smart fixes: paint + lighting ₹30,000",detail:"ROI-focused renovations win",delta:50000,good:true}},
+    {ctx:"Property value doubled in 7 years",q:"Time to sell?",
+     a:{text:"Sell everything immediately",detail:"Tax + capital gains + reinvestment plan needed",delta:500000,good:false},
+     b:{text:"Evaluate: 54EC bonds to save LTCG tax",detail:"Strategic exit beats emotional exit",delta:800000,good:true}},
+  ]},
+  {id:18,title:"Startup Funding",icon:"🦄",start:500000,tag:"hard",rounds:[
+    {ctx:"Startup needs ₹10 lakh",q:"Where to get funding?",
+     a:{text:"Friends and family, casual deal",detail:"Money ruins relationships without structure",delta:-50000,good:false},
+     b:{text:"Angel investor with proper term sheet",detail:"Professional money = professional structure",delta:100000,good:true}},
+    {ctx:"Investor wants 40% equity",q:"For ₹10 lakh. Fair?",
+     a:{text:"Accept, money needed desperately",detail:"Too much dilution too early",delta:50000,good:false},
+     b:{text:"Counter: 15% for ₹10 lakh",detail:"Founder equity is everything early on",delta:200000,good:true}},
+    {ctx:"Monthly burn: ₹3 lakh",q:"Runway = 3 months. What to do?",
+     a:{text:"Hire fast, scale fast",detail:"3 months to zero. Company dies.",delta:-150000,good:false},
+     b:{text:"Cut costs, extend runway to 12 months",detail:"More time = more chances to succeed",delta:50000,good:true}},
+    {ctx:"₹50,000 MRR achieved",q:"Take salary hike or reinvest?",
+     a:{text:"Celebrate with salary hike",detail:"Too early. Every rupee needed for growth.",delta:-30000,good:false},
+     b:{text:"Reinvest in growth, keep burn lean",detail:"Growth now = valuation later",delta:100000,good:true}},
+    {ctx:"Acquisition offer: ₹2 crore",q:"Accept or build further?",
+     a:{text:"Sell immediately",detail:"Too early. Product has 10× more potential.",delta:500000,good:false},
+     b:{text:"Negotiate or decline, build further",detail:"2 years later: ₹10 crore potential",delta:1000000,good:true}},
+  ]},
+  {id:19,title:"Debt Trap Escape",icon:"⛓️",start:50000,tag:"hard",rounds:[
+    {ctx:"Multiple loans running",q:"Credit card + personal loan + car loan",
+     a:{text:"Pay minimum on all",detail:"Interest compounds across all loans",delta:-15000,good:false},
+     b:{text:"Avalanche: attack highest rate first",detail:"Pay minimums elsewhere, kill highest rate loan",delta:20000,good:true}},
+    {ctx:"Personal loan to invest in stocks",q:"Borrow ₹5L at 15% to invest",
+     a:{text:"Market gives 20%, spread is profit",detail:"Market can give -30% too. Loan stays.",delta:-100000,good:false},
+     b:{text:"Never take loan to invest in equity",detail:"Risk of ruin vs modest gains",delta:0,good:true}},
+    {ctx:"Bank offers debt settlement",q:"Pay 60% and close the account",
+     a:{text:"Jump at it immediately",detail:"Credit score destroyed for 7 years",delta:0,good:false},
+     b:{text:"Only last resort, negotiate harder",detail:"Try 40%, document everything",delta:20000,good:true}},
+    {ctx:"Debt consolidation offer",q:"Single loan at 12%",
+     a:{text:"Accept without checking current rates",detail:"Your existing rates might be lower",delta:-5000,good:false},
+     b:{text:"Calculate blended rate, only if better",detail:"Math first, emotion second",delta:10000,good:true}},
+    {ctx:"Last loan paid off!",q:"EMI amount now free",
+     a:{text:"Celebrate with big purchase",detail:"New debt cycle begins again",delta:-30000,good:false},
+     b:{text:"Redirect EMI amount to investments",detail:"Now build wealth instead of paying banks",delta:50000,good:true}},
+  ]},
+  {id:20,title:"The Negotiation",icon:"🤝",start:80000,tag:"hard",rounds:[
+    {ctx:"Salary appraisal: 8% hike offered",q:"Industry average is 12-15%",
+     a:{text:"Accept happily, grateful for anything",detail:"Leaving ₹3 LPA on table every year",delta:-300000,good:false},
+     b:{text:"Counter with market data: 12% minimum",detail:"Data-backed asks get results",delta:200000,good:true}},
+    {ctx:"Competing offer: 40% hike",q:"Use it as leverage?",
+     a:{text:"Aggressive ultimatum: match or I leave",detail:"Ultimatums burn bridges",delta:20000,good:false},
+     b:{text:"Share transparently, give chance to match",detail:"Loyalty + leverage = ideal outcome",delta:40000,good:true}},
+    {ctx:"Car purchase: sticker ₹8 lakh",q:"Negotiate?",
+     a:{text:"Pay sticker, don't want awkwardness",detail:"Dealers always have margin to give",delta:-800000,good:false},
+     b:{text:"Negotiate end-of-month + accessories free",detail:"Save ₹30,000-50,000 easily",delta:-700000,good:true}},
+    {ctx:"Freelance client lowballs: ₹5,000",q:"For a project worth ₹15,000",
+     a:{text:"Accept for experience",detail:"Underpricing devalues your entire market",delta:5000,good:false},
+     b:{text:"Counter confidently: ₹15,000",detail:"Confident pricing attracts better clients",delta:15000,good:true}},
+    {ctx:"Landlord: 15% rent hike",q:"Negotiate or accept?",
+     a:{text:"Accept to avoid confrontation",detail:"Unchallenged hikes compound annually",delta:-18000,good:false},
+     b:{text:"Show market data, counter 5%",detail:"30 minutes research saves ₹12,000/year",delta:-6000,good:true}},
+  ]},
+  {id:21,title:"Gold vs Equity",icon:"🥇",start:200000,tag:"hard",rounds:[
+    {ctx:"Grandma says buy gold",q:"₹1 lakh in physical gold?",
+     a:{text:"Buy jewellery gold",detail:"Making charges + storage risk + no dividends",delta:8000,good:false},
+     b:{text:"Sovereign Gold Bond instead",detail:"8% interest + capital gain + government backed",delta:20000,good:true}},
+    {ctx:"Digital gold app offer",q:"24K digital gold, looks easy",
+     a:{text:"Invest ₹50,000 in app's digital gold",detail:"Not regulated, counterparty risk is real",delta:-5000,good:false},
+     b:{text:"Buy SGB from RBI instead",detail:"Government backed, interest paying",delta:12000,good:true}},
+    {ctx:"Gold is 40% of your portfolio",q:"Too much concentration?",
+     a:{text:"Keep it, gold is always safe",detail:"Under-allocated to growth assets",delta:5000,good:false},
+     b:{text:"Trim to 15%, move rest to equity",detail:"Balance: safety + growth",delta:25000,good:true}},
+    {ctx:"Gold loan needed urgently",q:"Need ₹2 lakh fast",
+     a:{text:"Sell gold at current price",detail:"Selling assets during dip locks in loss",delta:-10000,good:false},
+     b:{text:"Take gold loan at 10% interest",detail:"Keep the asset, pay back later",delta:5000,good:true}},
+    {ctx:"Gold rate 'prediction'",q:"Jeweller guarantees ₹80,000/10g soon",
+     a:{text:"Buy heavily based on prediction",detail:"Nobody can predict commodity prices",delta:-10000,good:false},
+     b:{text:"Stick to your allocation plan",detail:"Plan beats prediction every time",delta:15000,good:true}},
+  ]},
+  {id:22,title:"Social Media Money",icon:"📲",start:30000,tag:"medium",rounds:[
+    {ctx:"Brand DM for Instagram post",q:"Offers ₹3,000. No contract.",
+     a:{text:"Accept, quick money",detail:"Rights issues, exclusivity traps ahead",delta:2000,good:false},
+     b:{text:"Read terms, negotiate to ₹5,000",detail:"Know your worth before signing anything",delta:5000,good:true}},
+    {ctx:"Agency offers to buy followers",q:"₹2,000 for 10,000 followers",
+     a:{text:"Buy them, looks good for brands",detail:"Fake engagement kills real organic reach",delta:-5000,good:false},
+     b:{text:"Grow organically, 500 real fans",detail:"Real audience = real income",delta:3000,good:true}},
+    {ctx:"Viral post: 1 million views",q:"What to do with the momentum?",
+     a:{text:"Immediately DM every brand for deals",detail:"Desperation shows, brands lowball",delta:5000,good:false},
+     b:{text:"Post 5 more quality pieces while trending",detail:"Sustained growth beats one moment",delta:20000,good:true}},
+    {ctx:"Brand offers free product worth ₹5,000",q:"Accept product as payment?",
+     a:{text:"Yes! Free stuff is free stuff",detail:"Your time worth more than products",delta:0,good:false},
+     b:{text:"Decline politely, cash only policy",detail:"Set the precedent early",delta:0,good:true}},
+    {ctx:"Content creation investment",q:"₹8,000 ring light + mic combo",
+     a:{text:"Too expensive for a beginner",detail:"Quality content unlocks quality deals",delta:0,good:false},
+     b:{text:"Invest, 2× better content quality",detail:"Tools pay back via better opportunities",delta:8000,good:true}},
+  ]},
+  {id:23,title:"The Big Purchase",icon:"🚗",start:300000,tag:"hard",rounds:[
+    {ctx:"Want to buy a car",q:"New vs second hand?",
+     a:{text:"New car ₹8 lakh on loan",detail:"Depreciates 20% the moment you drive out",delta:-200000,good:false},
+     b:{text:"2-year old same car ₹5.5 lakh",detail:"Someone else paid the depreciation hit",delta:-100000,good:true}},
+    {ctx:"Loan approved",q:"7-year EMI or 3-year EMI?",
+     a:{text:"7-year EMI, lower monthly",detail:"Pay 2× the car's value in interest",delta:-150000,good:false},
+     b:{text:"3-year EMI, slightly higher",detail:"Pay car's actual value, not banker's bonus",delta:-50000,good:true}},
+    {ctx:"Insurance time",q:"Third party only vs comprehensive",
+     a:{text:"Third party only, save ₹10,000/year",detail:"Your car damage = your full cost",delta:-50000,good:false},
+     b:{text:"Comprehensive with zero dep cover",detail:"Full protection worth the premium",delta:-15000,good:true}},
+    {ctx:"Fuel choice",q:"Petrol or CNG conversion ₹50,000?",
+     a:{text:"Petrol, CNG is inconvenient",detail:"₹4,000/month more on fuel",delta:-48000,good:false},
+     b:{text:"CNG conversion pays off in 14 months",detail:"Save ₹48,000/year after payback",delta:30000,good:true}},
+    {ctx:"Maintenance time",q:"Authorized service center vs local mechanic",
+     a:{text:"Always authorized, it's safer",detail:"3× more expensive for same quality",delta:-30000,good:false},
+     b:{text:"Trusted local for routine, auth for warranty",detail:"Smart split saves ₹15,000/year",delta:15000,good:true}},
+  ]},
+  {id:24,title:"Family Finance",icon:"👨‍👩‍👧",start:100000,tag:"hard",rounds:[
+    {ctx:"Uncle wants ₹2L loan, no collateral",q:"Lend or not?",
+     a:{text:"Give it to maintain family peace",detail:"80% of such loans are never returned",delta:-80000,good:false},
+     b:{text:"Gift ₹10,000 if you can, say no to rest",detail:"Give what you can afford to lose",delta:-10000,good:true}},
+    {ctx:"Parents have zero retirement savings",q:"Your responsibility?",
+     a:{text:"Promise to fund everything",detail:"Your retirement now at risk",delta:-30000,good:false},
+     b:{text:"Start their NPS + family discussion",detail:"Structured plan beats guilt-giving",delta:-10000,good:true}},
+    {ctx:"Sibling job loss, needs ₹50,000",q:"How to help?",
+     a:{text:"Drain your emergency fund",detail:"Your security gone",delta:-50000,good:false},
+     b:{text:"Help with ₹15,000, connect to job leads",detail:"Help without becoming vulnerable",delta:-15000,good:true}},
+    {ctx:"Chit fund from relatives",q:"₹5,000/month, unregulated",
+     a:{text:"Join, family trust is enough",detail:"Unregulated = high fraud risk",delta:-30000,good:false},
+     b:{text:"Decline, invest in SIP instead",detail:"Regulated > unregulated, always",delta:10000,good:true}},
+    {ctx:"Joint property decision",q:"Papa wants to add your name to plot",
+     a:{text:"Just sign, it's family",detail:"Future disputes can be devastating",delta:0,good:false},
+     b:{text:"Get legal clarity + written agreement",detail:"Love + legal structure = real peace",delta:0,good:true}},
+  ]},
+  {id:25,title:"Subscription Audit",icon:"🔁",start:15000,tag:"easy",rounds:[
+    {ctx:"Monthly subscriptions: Netflix, Prime, Spotify, Hotstar",q:"All running simultaneously",
+     a:{text:"Keep all, you use them sometimes",detail:"₹1,800/month = ₹21,600/year",delta:-1800,good:false},
+     b:{text:"Keep 2, cancel rest, rotate quarterly",detail:"₹600/month = save ₹14,400/year",delta:-600,good:true}},
+    {ctx:"Gym membership: paid ₹8,000 annual",q:"Went 5 times this year",
+     a:{text:"Renew anyway, this year will be different",detail:"Sunk cost fallacy in action",delta:-8000,good:false},
+     b:{text:"Cancel, do free outdoor runs",detail:"Free and arguably more effective",delta:0,good:true}},
+    {ctx:"Cloud storage: ₹200/month extra",q:"iCloud or Google Photos free tier?",
+     a:{text:"Keep paying, storage is important",detail:"Free alternatives exist for most people",delta:-200,good:false},
+     b:{text:"Manage storage, use free tier",detail:"5 minutes saves ₹2,400/year",delta:0,good:true}},
+    {ctx:"App free trial auto-converts",q:"Charged ₹300/month for 3 months",
+     a:{text:"Notice only after 3 months",detail:"₹900 wasted on unused app",delta:-900,good:false},
+     b:{text:"Set calendar reminder before trial ends",detail:"Always cancel before charge date",delta:0,good:true}},
+    {ctx:"Annual subscription renewal emails",q:"Should you click auto-renew?",
+     a:{text:"Auto-renew everything, less hassle",detail:"Unused subscriptions compound silently",delta:-2000,good:false},
+     b:{text:"Review each one before renewing",detail:"Annual audit = guaranteed savings",delta:1500,good:true}},
+  ]},
+  {id:26,title:"Healthcare Costs",icon:"🏥",start:100000,tag:"medium",rounds:[
+    {ctx:"Annual health checkup ₹3,000",q:"Skip or do it?",
+     a:{text:"Skip, feel totally healthy",detail:"Prevention costs 10× less than cure",delta:0,good:false},
+     b:{text:"Do it every year without fail",detail:"Catch issues before they get expensive",delta:-3000,good:true}},
+    {ctx:"Doctor prescribes Crocin ₹35",q:"Branded or generic?",
+     a:{text:"Buy branded, it's safer",detail:"Paracetamol is Paracetamol",delta:-35,good:false},
+     b:{text:"Generic version ₹5, same molecule",detail:"Same drug, 7× cheaper",delta:-5,good:true}},
+    {ctx:"Doctor recommends ₹2L surgery",q:"Rush into it?",
+     a:{text:"Trust and proceed immediately",detail:"Second opinion can save money AND health",delta:-200000,good:false},
+     b:{text:"Get second opinion first",detail:"30% of surgeries are avoidable",delta:-5000,good:true}},
+    {ctx:"Feeling burnt out at work",q:"Ignore or address?",
+     a:{text:"Push through, it'll pass",detail:"Untreated burnout = expensive breakdown",delta:-20000,good:false},
+     b:{text:"₹800 therapy session investment",detail:"Mental health = productivity = income",delta:-800,good:true}},
+    {ctx:"Gym vs medicines later",q:"₹1,000/month gym vs future healthcare",
+     a:{text:"Skip gym, deal with health later",detail:"Diabetes costs ₹5,000+/month in medicines",delta:0,good:false},
+     b:{text:"Invest in prevention now",detail:"Prevention is the best investment",delta:-1000,good:true}},
+  ]},
+  {id:27,title:"Market Crash",icon:"📉",start:300000,tag:"hard",rounds:[
+    {ctx:"Market falls 25% in one week",q:"Portfolio down ₹75,000",
+     a:{text:"Sell everything, go to cash",detail:"Selling locks in loss + misses recovery",delta:-75000,good:false},
+     b:{text:"Stay invested, continue SIP",detail:"Every crash is a buying opportunity",delta:20000,good:true}},
+    {ctx:"Panic news: 'Market going to zero'",q:"Believe the media?",
+     a:{text:"Sell all equity immediately",detail:"Media amplifies fear for clicks",delta:-50000,good:false},
+     b:{text:"Turn off news, review in 6 months",detail:"Long-term beats short-term noise",delta:30000,good:true}},
+    {ctx:"You took margin loan to invest",q:"Margin call approaching",
+     a:{text:"Hold positions, market will recover",detail:"Forced liquidation destroys accounts",delta:-100000,good:false},
+     b:{text:"Exit margin immediately, take the loss",detail:"Never invest borrowed money in equity",delta:-10000,good:true}},
+    {ctx:"Post crash: market recovers 40%",q:"You sold in panic",
+     a:{text:"Regret, do nothing",detail:"Same mistake will happen next crash",delta:-30000,good:false},
+     b:{text:"Learn the lesson, rebuild with index funds",detail:"Every crash teaches if you're listening",delta:30000,good:true}},
+    {ctx:"2 years after crash",q:"Markets at all-time high",
+     a:{text:"Sell now before next crash",detail:"Timing the market = losing the market",delta:-20000,good:false},
+     b:{text:"Stay invested, rebalance annually",detail:"Time IN market beats timing the market",delta:80000,good:true}},
+  ]},
+  {id:28,title:"Food Delivery Trap",icon:"🛵",start:20000,tag:"easy",rounds:[
+    {ctx:"Sunday lazy mood",q:"Swiggy or cook?",
+     a:{text:"Order biryani ₹450 + ₹80 delivery",detail:"₹530 meal you eat in 15 mins",delta:-530,good:false},
+     b:{text:"Cook dal chawal at home ₹50",detail:"Tasty, cheap, healthy, satisfying",delta:-50,good:true}},
+    {ctx:"Zomato Pro: ₹299/month",q:"Subscribe for free delivery?",
+     a:{text:"Subscribe, will save on delivery",detail:"Only saves money if you order constantly",delta:-299,good:false},
+     b:{text:"Skip, and order less overall",detail:"Best saving: order less",delta:0,good:true}},
+    {ctx:"2AM hunger, Swiggy is open",q:"Order now?",
+     a:{text:"Order snacks ₹400",detail:"Midnight pricing + hunger premium",delta:-400,good:false},
+     b:{text:"Eat whatever is in the kitchen",detail:"Planned snacks save midnight regret",delta:-20,good:true}},
+    {ctx:"Office team orders lunch daily",q:"Join every day?",
+     a:{text:"Order with team every day ₹200",detail:"₹4,000/month on lunches alone",delta:-4000,good:false},
+     b:{text:"Join twice a week, tiffin rest",detail:"Save ₹2,400/month minimum",delta:-800,good:true}},
+    {ctx:"You spent ₹8,000 on delivery last month",q:"Monthly food delivery review",
+     a:{text:"'I deserve good food, it's fine'",detail:"₹96,000/year on food delivery",delta:-8000,good:false},
+     b:{text:"Set ₹2,000/month limit going forward",detail:"Saves ₹72,000 per year",delta:-2000,good:true}},
+  ]},
+  {id:29,title:"Passive Income",icon:"💤",start:500000,tag:"hard",rounds:[
+    {ctx:"₹5 lakh to invest for income",q:"FD vs diversified portfolio?",
+     a:{text:"FD at 6.5% = ₹32,500/year",detail:"Barely beats inflation",delta:32500,good:false},
+     b:{text:"REITs + dividend stocks + bonds",detail:"8-11% diversified income stream",delta:55000,good:true}},
+    {ctx:"YouTube channel earning ₹20,000/month",q:"Spend or invest?",
+     a:{text:"Spend all on lifestyle upgrade",detail:"Platform can demonetize anytime",delta:0,good:false},
+     b:{text:"Invest 60%, spend 40%",detail:"Platform income is not permanent",delta:12000,good:true}},
+    {ctx:"Dividend portfolio ₹2 lakh",q:"Highest yield stocks?",
+     a:{text:"Chase highest dividend yield",detail:"High yield = often distressed company",delta:-20000,good:false},
+     b:{text:"Quality companies with growing dividends",detail:"Dividend growth > high yield",delta:30000,good:true}},
+    {ctx:"Passive income goal: ₹1L/month",q:"Timeline?",
+     a:{text:"Expect it in 2 years",detail:"Unrealistic timeline = bad decisions",delta:-20000,good:false},
+     b:{text:"Systematic 10-15 year plan",detail:"₹1 crore invested = ₹1L/month at 12%",delta:50000,good:true}},
+    {ctx:"REIT vs rental property",q:"₹40L to invest in real estate",
+     a:{text:"Buy physical flat for rental income",detail:"3.6% yield vs REIT 8%. Illiquid.",delta:12000,good:false},
+     b:{text:"REIT: better yield, liquid, diversified",detail:"Smarter real estate exposure",delta:25000,good:true}},
+  ]},
+  {id:30,title:"Angel Investing",icon:"😇",start:500000,tag:"boss",rounds:[
+    {ctx:"Startup founder pitches ₹2L for 5%",q:"Food delivery app. Invest?",
+     a:{text:"Invest based on excitement",detail:"90% startups fail in year 1",delta:-200000,good:false},
+     b:{text:"Due diligence: team, revenue, market",detail:"Research before rupees",delta:50000,good:true}},
+    {ctx:"Term sheet: 40% equity wanted",q:"For ₹10 lakh investment",
+     a:{text:"Accept, eager to get in",detail:"Too much dilution too early",delta:-30000,good:false},
+     b:{text:"Counter: 15% for ₹10 lakh",detail:"Valuation discipline is everything",delta:80000,good:true}},
+    {ctx:"Startup pivots completely",q:"New business model after 6 months",
+     a:{text:"Demand money back",detail:"Pivots can be very positive",delta:-100000,good:false},
+     b:{text:"Evaluate new model rationally",detail:"React to facts, not emotions",delta:100000,good:true}},
+    {ctx:"₹2L invested → ₹10L exit",q:"5× return. What next?",
+     a:{text:"Spend the windfall",detail:"Angel investing needs reinvestment",delta:100000,good:false},
+     b:{text:"Reinvest into 3 more startups",detail:"Portfolio approach: diversify the bets",delta:300000,good:true}},
+    {ctx:"Portfolio company at Series A",q:"Pro-rata rights to invest more",
+     a:{text:"Skip, diversify elsewhere",detail:"Missing chance to double down on winner",delta:0,good:false},
+     b:{text:"Exercise pro-rata in this winner",detail:"Double down on proven companies only",delta:200000,good:true}},
+  ]},
+  {id:31,title:"NRI Opportunity",icon:"✈️",start:300000,tag:"hard",rounds:[
+    {ctx:"Job offer in Dubai",q:"₹30 LPA tax-free vs ₹12 LPA India",
+     a:{text:"Move immediately for the money",detail:"Family, roots, life quality matter too",delta:100000,good:false},
+     b:{text:"Negotiate India role to ₹18 LPA first",detail:"Explore options before leaving",delta:200000,good:true}},
+    {ctx:"Sending ₹50,000 to India monthly",q:"Which remittance method?",
+     a:{text:"Local exchange counter",detail:"3-4% fees = ₹2,000 lost monthly",delta:-2000,good:false},
+     b:{text:"Wise or bank wire",detail:"0.5% fee = saves ₹18,000/year",delta:1500,good:true}},
+    {ctx:"NRI investment options",q:"Savings account or invest?",
+     a:{text:"Keep in savings abroad at 0.1%",detail:"Inflation destroys purchasing power",delta:-5000,good:false},
+     b:{text:"NRE FD in India + index funds",detail:"Tax-free NRE interest + market returns",delta:30000,good:true}},
+    {ctx:"Parents want flat in your name",q:"Buy property back home?",
+     a:{text:"Buy immediately to keep them happy",detail:"Managing property from abroad is hard",delta:-200000,good:false},
+     b:{text:"Discuss practical management first",detail:"Real estate needs active local management",delta:50000,good:true}},
+    {ctx:"Return to India after 5 years",q:"Savings in hand",
+     a:{text:"Spend on luxurious lifestyle return",detail:"Savings burned in 2 years",delta:-500000,good:false},
+     b:{text:"Invest savings, return with passive income",detail:"Money works while you transition",delta:200000,good:true}},
+  ]},
+  {id:32,title:"Inflation Fight",icon:"🔥",start:300000,tag:"boss",rounds:[
+    {ctx:"Inflation at 7%, FD at 6.5%",q:"Is FD a good investment now?",
+     a:{text:"FD is safe, keep everything there",detail:"Negative real return. Losing wealth silently.",delta:-15000,good:false},
+     b:{text:"Equity + REIT + inflation-linked bonds",detail:"Beat inflation with diversified growth",delta:40000,good:true}},
+    {ctx:"Grocery bills have doubled",q:"Monthly food budget adjustment?",
+     a:{text:"Maintain same spending habits",detail:"Budget is now broken",delta:-5000,good:false},
+     b:{text:"Meal plan, buy seasonal, local market",detail:"Food budget 30% reduction possible",delta:2000,good:true}},
+    {ctx:"5% salary hike, 7% inflation",q:"Effective pay cut. What to do?",
+     a:{text:"Accept and adjust lifestyle down",detail:"Wealth eroding every year",delta:-20000,good:false},
+     b:{text:"Negotiate to CPI or switch jobs",detail:"Real wage growth = real wealth growth",delta:30000,good:true}},
+    {ctx:"Commodities during inflation",q:"Gold, oil ETFs as hedge?",
+     a:{text:"All in commodities",detail:"Volatile short-term, dangerous overallocation",delta:-30000,good:false},
+     b:{text:"10% allocation to commodity basket",detail:"Hedge, not replace. Balance is key.",delta:20000,good:true}},
+    {ctx:"Property as inflation hedge",q:"'Property always beats inflation'",
+     a:{text:"Buy any property as inflation hedge",detail:"Location matters enormously",delta:-100000,good:false},
+     b:{text:"Research yield + appreciation history",detail:"Not all real estate beats inflation",delta:50000,good:true}},
+  ]},
+  {id:33,title:"The ₹10L Decision",icon:"👑",start:1000000,tag:"boss",rounds:[
+    {ctx:"₹10 lakh inheritance received",q:"Immediate action?",
+     a:{text:"Park in savings account",detail:"Inflation destroys ₹70,000 value yearly",delta:-70000,good:false},
+     b:{text:"Emergency fund + invest rest systematically",detail:"Plan before you place",delta:200000,good:true}},
+    {ctx:"₹3L to allocate to equity",q:"Which approach?",
+     a:{text:"Put all in one stock you love",detail:"Concentration risk is severe",delta:-150000,good:false},
+     b:{text:"Index fund 60% + sectoral 40%",detail:"Core + satellite portfolio",delta:300000,good:true}},
+    {ctx:"Family wants share of inheritance",q:"How to handle?",
+     a:{text:"Give ₹3L to keep peace",detail:"Your future security matters too",delta:-300000,good:false},
+     b:{text:"Transparent discussion, fair contribution",detail:"Money conversations need structure",delta:-100000,good:true}},
+    {ctx:"Is inheritance taxable?",q:"How much tax to pay?",
+     a:{text:"Pay 30% assuming it's taxable",detail:"Inheritance is tax-free in India",delta:-300000,good:false},
+     b:{text:"Research: inheritance tax laws first",detail:"Know before you pay",delta:0,good:true}},
+    {ctx:"5 years later: portfolio check",q:"Did you invest wisely?",
+     a:{text:"Spent it all, nothing invested",detail:"₹10L + 5 years = could have been ₹18L",delta:-1000000,good:false},
+     b:{text:"Invested wisely, now ₹18 lakh",detail:"Money makes money when given time",delta:800000,good:true}},
+  ]},
+  {id:34,title:"Generational Wealth",icon:"🏛️",start:2000000,tag:"boss",rounds:[
+    {ctx:"₹20 lakh to manage seriously",q:"Single fund manager or diversify?",
+     a:{text:"One fund manager for everything",detail:"Single point of failure",delta:-500000,good:false},
+     b:{text:"Diversified: equity + debt + real estate",detail:"Diversification is the only free lunch",delta:1000000,good:true}},
+    {ctx:"Teaching kids about money",q:"How to raise financially literate children?",
+     a:{text:"Shield them from money discussions",detail:"Financial ignorance is inherited",delta:0,good:false},
+     b:{text:"Give allowance + responsibility early",detail:"Money skills compound with age",delta:500000,good:true}},
+    {ctx:"No will at 45",q:"Estate planning done?",
+     a:{text:"'I'll do it later'",detail:"Intestate = family disputes and court",delta:-1000000,good:false},
+     b:{text:"Create proper will + trust structure",detail:"Wealth transfer needs legal armor",delta:2000000,good:true}},
+    {ctx:"₹50L for philanthropy or reinvest?",q:"How to give?",
+     a:{text:"Donate impulsively to feel good",detail:"Impact needs strategy too",delta:-500000,good:false},
+     b:{text:"Create structured giving plan",detail:"Giving with intention creates lasting impact",delta:1000000,good:true}},
+    {ctx:"Legacy question",q:"What is generational wealth really?",
+     a:{text:"Leave maximum money to children",detail:"Wealth without wisdom is quickly destroyed",delta:1000000,good:false},
+     b:{text:"Values + education + money together",detail:"Prepared heirs preserve wealth",delta:5000000,good:true}},
+  ]},
+  {id:35,title:"Wealth Mastery",icon:"🧙",start:2000000,tag:"boss",rounds:[
+    {ctx:"Asset allocation at 40 years old",q:"Equity vs debt split?",
+     a:{text:"100% equity for max returns",detail:"Too aggressive for your life stage",delta:-200000,good:false},
+     b:{text:"70% equity / 30% debt",detail:"'100 minus age' as starting benchmark",delta:300000,good:true}},
+    {ctx:"Fee-only vs commission advisor",q:"Which financial advisor type?",
+     a:{text:"Commission-based, it's free!",detail:"Conflicts of interest cost you returns",delta:-50000,good:false},
+     b:{text:"Fee-only SEBI-registered advisor",detail:"Advice aligned with your interests only",delta:80000,good:true}},
+    {ctx:"Net worth unknown",q:"Do you know your exact number?",
+     a:{text:"'Roughly, I think I know'",detail:"Vague tracking = vague results",delta:0,good:false},
+     b:{text:"Calculate: assets minus liabilities",detail:"What gets measured gets managed",delta:50000,good:true}},
+    {ctx:"Single stock = 60% of portfolio",q:"Concentrated position",
+     a:{text:"HODL, it'll keep going up",detail:"Single stock risk is existential",delta:-300000,good:false},
+     b:{text:"Systematically diversify over 12 months",detail:"Reduce concentration, manage tax",delta:200000,good:true}},
+    {ctx:"The final question",q:"What is the purpose of wealth?",
+     a:{text:"Accumulate as much as possible",detail:"No purpose = no fulfillment",delta:500000,good:false},
+     b:{text:"Fund a life well-lived + leave something",detail:"Wealth with purpose is true mastery",delta:1000000,good:true}},
+  ]},
+  // 36-49 condensed with variety
+  {id:36,title:"Mental Wealth",icon:"🧠",start:100000,tag:"boss",rounds:[
+    {ctx:"Burnout at ₹30 LPA job",q:"Push through or change?",a:{text:"Money is worth the suffering",detail:"Health breakdown costs more than salary",delta:-50000,good:false},b:{text:"Negotiate sabbatical or take ₹20 LPA",detail:"Health + happiness = real wealth",delta:30000,good:true}},
+    {ctx:"Financial anxiety daily",q:"Constantly worried about money",a:{text:"Check accounts 20× a day",detail:"Anxiety doesn't improve finances",delta:-10000,good:false},b:{text:"Automate finances, review monthly",detail:"Systems beat willpower",delta:20000,good:true}},
+    {ctx:"₹5L bonus for 80hr/week role",q:"Accept?",a:{text:"Take it for money",detail:"What is money worth without time?",delta:200000,good:false},b:{text:"Negotiate ₹4L for 60hr/week",detail:"Time is the only non-renewable resource",delta:150000,good:true}},
+    {ctx:"Therapy: ₹1,500/session",q:"Worth it?",a:{text:"Waste of money, I'll handle it",detail:"Untreated anxiety kills productivity",delta:-30000,good:false},b:{text:"Mental health is ROI positive",detail:"Clarity = better decisions = more money",delta:50000,good:true}},
+    {ctx:"Enough is enough",q:"When have you 'made it'?",a:{text:"Never enough, always want more",detail:"Hedonic treadmill is exhausting",delta:-30000,good:false},b:{text:"Define your number and live it",detail:"True wealth = freedom to choose",delta:100000,good:true}},
+  ]},
+  {id:37,title:"Crisis Management",icon:"🚨",start:200000,tag:"boss",rounds:[
+    {ctx:"Global recession hits",q:"Job market freezing",a:{text:"Panic, switch jobs immediately",detail:"Layoff risk in new job too",delta:-50000,good:false},b:{text:"Upskill, become indispensable, save more",detail:"Recessions reward the prepared",delta:30000,good:true}},
+    {ctx:"Medical emergency ₹5 lakh",q:"No insurance, savings barely cover",a:{text:"Liquidate investments at a loss",detail:"Forced selling at worst time",delta:-100000,good:false},b:{text:"Medical loan + buy insurance after",detail:"Solve now, protect future",delta:-50000,good:true}},
+    {ctx:"Business failed: ₹5L lost",q:"What next?",a:{text:"Give up on entrepreneurship",detail:"Most successful founders failed first",delta:0,good:false},b:{text:"Document lessons, plan next move",detail:"Failures compound into success",delta:50000,good:true}},
+    {ctx:"Partner leaves, assets joint",q:"No prenup, what now?",a:{text:"Emotional battle in court",detail:"Legal fees + time + stress destroys wealth",delta:-300000,good:false},b:{text:"Mediation + fair settlement quickly",detail:"Speed + fairness = preservation",delta:-100000,good:true}},
+    {ctx:"Market and job loss simultaneously",q:"Double crisis",a:{text:"Panic, sell everything",detail:"Bottom decisions are always worst",delta:-150000,good:false},b:{text:"Emergency fund + stay calm + plan",detail:"The prepared survive every storm",delta:50000,good:true}},
+  ]},
+  {id:38,title:"Investment Property",icon:"🏘️",start:1000000,tag:"boss",rounds:[
+    {ctx:"Agricultural plot for investment",q:"₹15L agri land deal",a:{text:"Buy for future development",detail:"Agri land has legal restrictions for non-farmers",delta:-500000,good:false},b:{text:"Only residential/commercial for investors",detail:"Research legal status always",delta:0,good:true}},
+    {ctx:"Pre-launch project: 20% discount",q:"₹80L flat before RERA",a:{text:"Book with 20% down",detail:"Pre-launch = maximum risk",delta:-300000,good:false},b:{text:"Only RERA-approved ready property",detail:"Registration + RERA = protected buyer",delta:-50000,good:true}},
+    {ctx:"Tenant not paying 2 months",q:"How to handle?",a:{text:"Emotional confrontation",detail:"Legal process is the correct path",delta:-20000,good:false},b:{text:"Legal notice via lawyer",detail:"Documented process protects rights",delta:10000,good:true}},
+    {ctx:"Renovation budget",q:"₹3L full reno or ₹30k smart fixes?",a:{text:"Full renovation ₹3L",detail:"ROI doesn't justify it for rental",delta:-300000,good:false},b:{text:"Paint + lighting ₹30k",detail:"Smart fixes win on ROI",delta:50000,good:true}},
+    {ctx:"Sold property: ₹8L profit",q:"Capital gains tax",a:{text:"Pocket full amount",detail:"LTCG tax on property is 20%",delta:-160000,good:false},b:{text:"Invest in 54EC bonds to save tax",detail:"Legal tax saving on property gains",delta:80000,good:true}},
+  ]},
+  {id:39,title:"Global Investing",icon:"🌍",start:500000,tag:"boss",rounds:[
+    {ctx:"Want S&P 500 exposure",q:"How to invest from India?",a:{text:"Buy individual US stocks via broker",detail:"Currency risk unhedged, complex taxes",delta:-20000,good:false},b:{text:"Motilal Oswal S&P 500 index fund",detail:"RBI-compliant, simple, diversified",delta:50000,good:true}},
+    {ctx:"LRS: $250,000 annual limit",q:"Know about it?",a:{text:"Don't know, avoid foreign investing",detail:"Missing global diversification",delta:0,good:false},b:{text:"Use LRS for international ETFs",detail:"Geographic diversification reduces risk",delta:80000,good:true}},
+    {ctx:"Emerging markets down 20%",q:"India, Vietnam, Indonesia all red",a:{text:"Exit all emerging markets",detail:"EM cycles are long, premature exit costly",delta:-100000,good:false},b:{text:"Stay invested, rebalance if needed",detail:"Emerging markets: 10-year view minimum",delta:60000,good:true}},
+    {ctx:"Geopolitical risk: war in region",q:"Markets crashing globally",a:{text:"Liquidate all equity",detail:"Wars end. Markets recover.",delta:-200000,good:false},b:{text:"Stay diversified, small gold hedge",detail:"Diversification is the only free lunch",delta:80000,good:true}},
+    {ctx:"FCNR deposit option",q:"USD savings abroad at 0.5%",a:{text:"Keep in foreign savings",detail:"Inflation destroys purchasing power",delta:-10000,good:false},b:{text:"FCNR deposit in Indian bank at 4.5%",detail:"Better rate + RBI backing",delta:25000,good:true}},
+  ]},
+  {id:40,title:"The Final Boss",icon:"⚡",start:5000000,tag:"boss",rounds:[
+    {ctx:"₹5 crore to deploy",q:"Strategy?",a:{text:"All in one asset class",detail:"Concentration = fragility",delta:-1000000,good:false},b:{text:"Multi-asset: equity + debt + real estate + gold",detail:"Diversification = resilience",delta:1000000,good:true}},
+    {ctx:"Financial advisor conflict",q:"Advisor recommends his own funds",a:{text:"Trust him, he's the expert",detail:"Commission conflict is real",delta:-500000,good:false},b:{text:"Fee-only advisor, no commission",detail:"Aligned incentives = better advice",delta:500000,good:true}},
+    {ctx:"Children's education fund",q:"Start now or later?",a:{text:"University is 15 years away",detail:"15 years of compounding lost",delta:-200000,good:false},b:{text:"Start child education SIP today",detail:"Time is the most powerful ingredient",delta:500000,good:true}},
+    {ctx:"Business exit opportunity",q:"Sell business for ₹10 crore?",a:{text:"Reinvest everything in new venture",detail:"Sequence of returns risk is real",delta:-1000000,good:false},b:{text:"Diversify proceeds across asset classes",detail:"Don't put exit money into one basket",delta:2000000,good:true}},
+    {ctx:"Legacy and purpose",q:"You have ₹5 crore. What's next?",a:{text:"Accumulate as much as possible",detail:"Purpose-free wealth creates anxiety",delta:500000,good:false},b:{text:"Define your enough and give back",detail:"The best use of money is a life well-lived",delta:2000000,good:true}},
+  ]},
+  // Levels 41-49 - quick variety
+  {id:41,title:"Salary Negotiation Pro",icon:"💰",start:0,tag:"hard",rounds:[
+    {ctx:"Offer: ₹8 LPA, market: ₹11 LPA",q:"Respond how?",a:{text:"Accept gratefully",detail:"₹3 LPA left on table every year",delta:-300000,good:false},b:{text:"Counter with market data",detail:"Negotiate. Worst they say is no.",delta:200000,good:true}},
+    {ctx:"Competing offer: 40% hike",q:"How to use it?",a:{text:"Aggressive ultimatum",detail:"Burns bridges",delta:20000,good:false},b:{text:"Share transparently with current employer",detail:"Loyalty + leverage = best outcome",delta:40000,good:true}},
+    {ctx:"Variable pay discussion",q:"15% of CTC is variable",a:{text:"Ignore variable, focus on fixed",detail:"Variable can be negotiated too",delta:0,good:false},b:{text:"Negotiate clear variable targets",detail:"Defined metrics = achievable bonus",delta:50000,good:true}},
+    {ctx:"Can't get higher salary",q:"What else to negotiate?",a:{text:"Accept salary as is",detail:"ESOPs, WFH, learning budget = negotiable",delta:0,good:false},b:{text:"Negotiate WFH + ESOPs + training",detail:"Total compensation > base salary",delta:30000,good:true}},
+    {ctx:"Best time to switch?",q:"When frustrated or strategic?",a:{text:"When frustrated, immediately",detail:"Emotional switches often go wrong",delta:-10000,good:false},b:{text:"When you have leverage + good offer",detail:"Negotiate from strength",delta:80000,good:true}},
+  ]},
+  {id:42,title:"Wedding Finance",icon:"💍",start:300000,tag:"medium",rounds:[
+    {ctx:"Venue options",q:"5-star banquet vs community hall",a:{text:"5-star ₹10 lakh",detail:"One night that bleeds years of savings",delta:-1000000,good:false},b:{text:"Community hall + great decor ₹1.5L",detail:"Same memories, 6× cheaper",delta:-150000,good:true}},
+    {ctx:"Guest list",q:"800 guests or 200?",a:{text:"800 to keep everyone happy",detail:"₹1,200/plate × 800 = ₹9.6 lakh",delta:-500000,good:false},b:{text:"200 close family and friends",detail:"Meaningful + affordable",delta:-100000,good:true}},
+    {ctx:"Honeymoon",q:"Europe ₹4L or Goa ₹60k?",a:{text:"Europe trip ₹4 lakh",detail:"Start married life in debt",delta:-400000,good:false},b:{text:"Goa ₹60,000, equally romantic",detail:"Same love, fraction of cost",delta:-60000,good:true}},
+    {ctx:"Wedding loan offer",q:"Bank offers ₹5 lakh wedding loan",a:{text:"Take it for dream wedding",detail:"Paying off a party for 5 years",delta:-200000,good:false},b:{text:"Decline, plan within savings",detail:"Start marriage debt-free",delta:100000,good:true}},
+    {ctx:"Jewellery budget",q:"₹5L or within means?",a:{text:"No budget, buy what she loves",detail:"Impulse = financial regret",delta:-500000,good:false},b:{text:"Set ₹1.5L hard limit",detail:"Beautiful is possible within budget",delta:-150000,good:true}},
+  ]},
+  {id:43,title:"Education Choices",icon:"📚",start:200000,tag:"hard",rounds:[
+    {ctx:"MBA vs work experience",q:"₹15L MBA or work 5 more years?",a:{text:"MBA for the brand name",detail:"ROI often takes 5+ years to break even",delta:-200000,good:false},b:{text:"Work 5 years, MBA only if needed",detail:"Experience + degree > degree alone",delta:100000,good:true}},
+    {ctx:"Online vs traditional degree",q:"₹50,000 Coursera vs ₹5L course",a:{text:"Expensive = better quality",detail:"Not always true in online education",delta:-500000,good:false},b:{text:"Free/cheap course + portfolio projects",detail:"Skills + proof > certificates",delta:30000,good:true}},
+    {ctx:"JEE coaching: ₹1.5L/year",q:"Best institute or self-study?",a:{text:"Best institute = best results",detail:"Discipline matters more than institute",delta:-150000,good:false},b:{text:"Hybrid approach saves ₹1L+",detail:"Self-study + targeted coaching wins",delta:-40000,good:true}},
+    {ctx:"Study abroad: ₹50L total",q:"Take loan or scholarship?",a:{text:"Take full loan, figure later",detail:"₹50L loan on uncertain job market",delta:-200000,good:false},b:{text:"Research scholarships + ROI carefully",detail:"Merit + scholarships change the math",delta:50000,good:true}},
+    {ctx:"Skill vs degree",q:"₹2L coding bootcamp or self-taught?",a:{text:"Pay for structure",detail:"Valid if you can't self-motivate",delta:-200000,good:false},b:{text:"Free resources + 5 real projects",detail:"GitHub portfolio > bootcamp certificate",delta:30000,good:true}},
+  ]},
+  {id:44,title:"Gym vs Pills",icon:"💪",start:20000,tag:"easy",rounds:[
+    {ctx:"New year, gym resolution",q:"Annual membership ₹15,000 upfront?",a:{text:"Annual, save money!",detail:"80% quit by February",delta:-15000,good:false},b:{text:"Monthly ₹1,500 for 2 months first",detail:"Prove the habit, then commit",delta:-3000,good:true}},
+    {ctx:"Home gym idea",q:"₹30,000 full set?",a:{text:"Buy full set now, motivated!",detail:"Becomes expensive clothes hanger",delta:-30000,good:false},b:{text:"₹2,000 resistance bands to start",detail:"Start small, scale if habit sticks",delta:-2000,good:true}},
+    {ctx:"Protein supplement",q:"₹4,000 imported whey?",a:{text:"Best brand, best results",detail:"Indian brand same quality, ₹1,500",delta:-4000,good:false},b:{text:"Cost-effective Indian brand",detail:"Protein is protein",delta:-1500,good:true}},
+    {ctx:"Personal trainer offer",q:"₹8,000/month PT?",a:{text:"Hire immediately",detail:"YouTube is same quality, free",delta:-8000,good:false},b:{text:"YouTube + occasional form check",detail:"Same results, zero cost",delta:0,good:true}},
+    {ctx:"Trending diet plan",q:"₹5,000 celebrity meal plan",a:{text:"Buy it, they look amazing",detail:"Basics: protein, deficit, sleep. Free.",delta:-5000,good:false},b:{text:"High protein + calorie deficit = done",detail:"Science is free. Consistency is the variable.",delta:0,good:true}},
+  ]},
+  {id:45,title:"Shopping Psychology",icon:"🛒",start:40000,tag:"easy",rounds:[
+    {ctx:"'Only 10 left in stock!' label",q:"Limited stock pressure",a:{text:"Buy immediately, FOMO",detail:"Manufactured scarcity is a tactic",delta:-3000,good:false},b:{text:"Pause, check if actually needed",detail:"Real scarcity is rare in e-commerce",delta:0,good:true}},
+    {ctx:"Coupon expires today",q:"₹500 off any purchase",a:{text:"Buy something to use the coupon",detail:"Spending ₹2,000 to save ₹500",delta:-1500,good:false},b:{text:"Ignore, coupons are not emergencies",detail:"Savings ≠ spending less than planned",delta:0,good:true}},
+    {ctx:"Delivery guarantee: return no hassle",q:"Delivered yesterday, don't love it",a:{text:"Keep it, return is effort",detail:"₹2,000 item you dislike",delta:-2000,good:false},b:{text:"Return immediately for refund",detail:"Return windows exist for a reason",delta:2000,good:true}},
+    {ctx:"Instagram ad: perfect product",q:"Buy or wait?",a:{text:"Click buy, looks amazing",detail:"Dopamine purchase, forgotten in a week",delta:-2000,good:false},b:{text:"48-hour rule: revisit, then decide",detail:"48 hours kills most impulse buys",delta:0,good:true}},
+    {ctx:"Monthly Amazon spend review",q:"₹8,000 on random purchases",a:{text:"'I needed everything I bought'",detail:"Did you though?",delta:-8000,good:false},b:{text:"Set monthly shopping cap ₹2,000",detail:"Budget kills impulse automatically",delta:-2000,good:true}},
+  ]},
+  {id:46,title:"Social Commerce Pro",icon:"🎯",start:30000,tag:"medium",rounds:[
+    {ctx:"You have design skills",q:"Price your first freelance project",a:{text:"₹1,000, just to get clients",detail:"Underpricing devalues your market forever",delta:1000,good:false},b:{text:"₹8,000 with a proper proposal",detail:"Value-based pricing from day one",delta:8000,good:true}},
+    {ctx:"Client ghosting after work done",q:"₹10,000 unpaid",a:{text:"Give up, don't want conflict",detail:"Your work has value",delta:-10000,good:false},b:{text:"Send formal invoice + legal notice",detail:"Documented paper trail = leverage",delta:10000,good:true}},
+    {ctx:"Scale or stay solo?",q:"5 clients, maxed out",a:{text:"Take more clients, hustle harder",detail:"Quality drops, burnout incoming",delta:5000,good:false},b:{text:"Raise rates, filter to best clients",detail:"Fewer clients, more money, better work",delta:15000,good:true}},
+    {ctx:"Product vs service business",q:"Which scales better?",a:{text:"Services, immediate cash flow",detail:"Services don't scale beyond time",delta:10000,good:false},b:{text:"Build a product/course on the side",detail:"Products scale, services don't",delta:25000,good:true}},
+    {ctx:"Personal brand investment",q:"₹10,000 in content + profile",a:{text:"Skip, seems like vanity",detail:"Brand = pricing power",delta:0,good:false},b:{text:"Invest in presence, 3× rates possible",detail:"Personal brand is your best asset",delta:20000,good:true}},
+  ]},
+  {id:47,title:"Finance Fundamentals",icon:"📐",start:50000,tag:"medium",rounds:[
+    {ctx:"Compound interest explanation",q:"₹10,000 at 12% for 20 years. Result?",a:{text:"Probably ₹50,000 or so",detail:"Actually ₹96,462 — compound is magical",delta:-5000,good:false},b:{text:"Almost ₹1 lakh, compound is magic",detail:"Understand this and your life changes",delta:10000,good:true}},
+    {ctx:"Rule of 72",q:"How long to double money at 12%?",a:{text:"10 years",detail:"72 ÷ 12 = 6 years. Not 10.",delta:-2000,good:false},b:{text:"6 years: 72 divided by rate",detail:"Rule of 72: the most useful finance hack",delta:5000,good:true}},
+    {ctx:"Inflation explained",q:"₹1,000 today vs ₹1,000 in 20 years",a:{text:"Same value, money is money",detail:"At 7% inflation: worth ₹258 in 20 years",delta:-3000,good:false},b:{text:"Worth much less due to inflation",detail:"Invest or lose to inflation silently",delta:5000,good:true}},
+    {ctx:"Good debt vs bad debt",q:"Home loan vs credit card",a:{text:"All debt is bad, avoid everything",detail:"Home loan builds asset. Credit card destroys.",delta:-2000,good:false},b:{text:"Home loan = good, CC revolving = bad",detail:"Debt for assets = good. For consumption = bad.",delta:5000,good:true}},
+    {ctx:"Liquidity understanding",q:"All savings in FD for 5 years",a:{text:"FD is safe, lock it all up",detail:"Emergencies don't wait for FD maturity",delta:-5000,good:false},b:{text:"Keep 6 months liquid, invest rest",detail:"Liquidity + investment = balance",delta:5000,good:true}},
+  ]},
+  {id:48,title:"The Crypto Trap",icon:"₿",start:200000,tag:"hard",rounds:[
+    {ctx:"Bitcoin at ₹30L, friend says buy",q:"FOMO is real",a:{text:"Put ₹1 lakh in Bitcoin now",detail:"Buying at peak = classic mistake",delta:-60000,good:false},b:{text:"Max 5% portfolio = ₹10,000 only",detail:"Speculate with money you can lose",delta:5000,good:true}},
+    {ctx:"Crypto crashes 70%",q:"₹10,000 now ₹3,000",a:{text:"Sell, recover what's left",detail:"Selling in crash guarantees loss",delta:-10000,good:false},b:{text:"Accept the loss, don't double down",detail:"Never average down on speculation",delta:-3000,good:true}},
+    {ctx:"'100× guaranteed' new altcoin",q:"ICO launching tomorrow",a:{text:"Put ₹50,000 in the ICO",detail:"99% of ICOs are scams",delta:-50000,good:false},b:{text:"Ignore, this is a textbook scam",detail:"Guaranteed returns = guaranteed scam",delta:0,good:true}},
+    {ctx:"Crypto profit: ₹80,000",q:"Declare income or not?",a:{text:"Don't declare crypto income",detail:"30% flat tax + 1% TDS. Notice incoming.",delta:-50000,good:false},b:{text:"Pay 30% tax, declare properly",detail:"Legal clarity = peace of mind",delta:-24000,good:true}},
+    {ctx:"All crypto on exchange",q:"₹2L stuck if exchange goes down",a:{text:"Leave it, easier",detail:"Exchanges collapse. FTX proved it.",delta:-200000,good:false},b:{text:"Move to personal hardware wallet",detail:"Not your keys, not your coins",delta:200000,good:true}},
+  ]},
+  {id:49,title:"The Big Picture",icon:"🎯",start:500000,tag:"boss",rounds:[
+    {ctx:"Net worth unknown",q:"Know your exact financial position?",a:{text:"Roughly know, probably fine",detail:"Vague tracking = vague results",delta:0,good:false},b:{text:"Monthly net worth tracking",detail:"What gets measured gets managed",delta:50000,good:true}},
+    {ctx:"Goals undefined",q:"What are you saving for?",a:{text:"Just saving, no specific goal",detail:"Random savings = random outcomes",delta:0,good:false},b:{text:"Goal-based investing with timelines",detail:"Purpose-driven money grows intentionally",delta:100000,good:true}},
+    {ctx:"Insurance policies audit",q:"Review all policies?",a:{text:"Set and forget",detail:"Policies become redundant, overpriced",delta:-20000,good:false},b:{text:"Annual review, adjust coverage",detail:"Right coverage at right cost",delta:20000,good:true}},
+    {ctx:"One year from now",q:"Where do you want your finances?",a:{text:"Same, maybe a bit better",detail:"Vague goals create vague progress",delta:0,good:false},b:{text:"Write specific targets with deadlines",detail:"Written goals are 42% more likely achieved",delta:200000,good:true}},
+    {ctx:"Financial independence number",q:"What's your FI number?",a:{text:"As much as possible",detail:"Undefined goal = undefined finish line",delta:0,good:false},b:{text:"25× annual expenses = your number",detail:"Now you know what you're building toward",delta:300000,good:true}},
+  ]},
+  // 🌟 BILLIONAIRE LEVEL
+  {id:50,title:"🌟 Billionaire Level",icon:"🌟",start:10000000,tag:"special",rounds:[
+    {ctx:"₹10 crore in hand",q:"First billionaire move?",a:{text:"Buy a luxury car fleet",detail:"Depreciation + status = poor returns",delta:-3000000,good:false},b:{text:"Set up family office structure",detail:"Protect and grow before splurge",delta:2000000,good:true}},
+    {ctx:"Media wants your story",q:"Go public with wealth?",a:{text:"Feature in Forbes, show it off",detail:"Attracts wrong attention + tax scrutiny",delta:-500000,good:false},b:{text:"Low profile, let results speak",detail:"Quiet wealth is the safest wealth",delta:1000000,good:true}},
+    {ctx:"Political 'opportunity' offered",q:"Politician wants a deal",a:{text:"Get involved for advantages",detail:"Political risk can destroy decades of work",delta:-5000000,good:false},b:{text:"Stay independent, strictly legal",detail:"Integrity compounds over time",delta:2000000,good:true}},
+    {ctx:"₹2 crore for philanthropy",q:"How to give?",a:{text:"Donate to biggest charity brand",detail:"Brand ≠ impact. Check effectiveness.",delta:500000,good:false},b:{text:"Evidence-based giving, measure impact",detail:"Giving with intention = actual change",delta:2000000,good:true}},
+    {ctx:"Legacy moment",q:"How will history remember you?",a:{text:"The richest person in my city",detail:"Money-only legacy fades in one generation",delta:5000000,good:false},b:{text:"Changed lives, built institutions",detail:"Impact outlasts wealth. Always.",delta:10000000,good:true}},
+  ]},
+];
+
+// ── HELPERS ──
+function fmt(n){
+  const abs = Math.abs(n);
+  const sign = n<0?'-':'';
+  if(abs>=10000000) return sign+'₹'+(abs/10000000).toFixed(1)+'Cr';
+  if(abs>=100000)   return sign+'₹'+(abs/100000).toFixed(1)+'L';
+  if(abs>=1000)     return sign+'₹'+(abs/1000).toFixed(1)+'k';
+  return sign+'₹'+abs.toLocaleString('en-IN');
+}
+
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='home') refreshHome();
+  if(id==='leaderboard') buildLB();
+}
+
+function pickLang(el){
+  document.querySelectorAll('.lang-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ── HOME ──
+function refreshHome(){
+  let total=0, done=0, good=0, all=0;
+  LEVELS.forEach(l=>{
+    const p=G.progress[l.id];
+    if(p){total+=p.finalBal||0;done++;good+=p.good||0;all+=p.total||0;}
+  });
+  document.getElementById('home-bal').textContent=fmt(Math.max(0,total));
+  document.getElementById('s-lvl').textContent=done;
+  document.getElementById('s-win').textContent=all>0?Math.round(good/all*100)+'%':'0%';
+  document.getElementById('s-streak').textContent=G.streak;
+  buildLevelList();
+}
+
+function buildLevelList(){
+  const wrap=document.getElementById('levels-wrap');
+  wrap.innerHTML='';
+  const tagClass={easy:'t-easy',medium:'t-medium',hard:'t-hard',boss:'t-boss',special:'t-special'};
+  const tagLabel={easy:'Easy',medium:'Medium',hard:'Hard',boss:'Boss',special:'🌟 VIP'};
+  LEVELS.forEach((l,i)=>{
+    const done=!!G.progress[l.id];
+    const isSpecial=l.tag==='special';
+    const locked=(i>0 && !G.progress[LEVELS[i-1].id]) || (isSpecial && G.refs<5);
+    const d=document.createElement('div');
+    d.className='lcard'+(locked?' locked':'')+(done?' done':'')+(isSpecial?' special-lv':'');
+    d.innerHTML=`
+      <div class="lnum">${done?'✓':l.icon}</div>
+      <div class="linfo">
+        <div class="ltitle">${l.title}</div>
+        <div class="lmeta">${l.rounds.length} rounds · Starts ${fmt(l.start)}</div>
+      </div>
+      <span class="ltag ${tagClass[l.tag]}">${tagLabel[l.tag]}</span>`;
+    if(!locked) d.onclick=()=>startLevel(l);
+    wrap.appendChild(d);
+  });
+}
+
+// ── GAME ──
+function startLevel(l){
+  CL=l; roundIdx=0; balance=l.start; goodCount=0;
+  show('game');
+  renderRound();
+}
+
+function renderRound(){
+  const r=CL.rounds[roundIdx];
+  const pct=(roundIdx/CL.rounds.length)*100;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=`Round ${roundIdx+1} of ${CL.rounds.length}`;
+  document.getElementById('game-bal').textContent=fmt(balance);
+  document.getElementById('bal-change').style.display='none';
+  document.getElementById('sit-emoji').textContent=r.icon||CL.icon;
+  document.getElementById('sit-ctx').textContent=r.ctx;
+  document.getElementById('sit-q').textContent=r.q;
+  // Animate card
+  const sb=document.getElementById('sit-box');
+  sb.style.animation='none';
+  setTimeout(()=>{sb.style.animation='pop .35s cubic-bezier(.34,1.56,.64,1) both';},10);
+  // Choices
+  document.getElementById('choices-wrap').innerHTML=`
+    <div class="choice" id="cA" onclick="pick('a')">
+      <div class="choice-key">A</div>
+      <div class="choice-body">
+        <div class="choice-title">${r.a.text}</div>
+        <div class="choice-detail">${r.a.detail}</div>
+      </div>
+    </div>
+    <div class="choice" id="cB" onclick="pick('b')">
+      <div class="choice-key">B</div>
+      <div class="choice-body">
+        <div class="choice-title">${r.b.text}</div>
+        <div class="choice-detail">${r.b.detail}</div>
+      </div>
+    </div>`;
+}
+
+function pick(choice){
+  const r=CL.rounds[roundIdx];
+  const picked=r[choice];
+  balance=Math.max(0,balance+picked.delta);
+  if(picked.good) goodCount++;
+  // Visual
+  const chosen=document.getElementById('c'+choice.toUpperCase());
+  const other=document.getElementById(choice==='a'?'cB':'cA');
+  chosen.className='choice '+(picked.good?'good':'bad');
+  chosen.onclick=null;
+  other.style.opacity='.25';
+  other.onclick=null;
+  // Balance
+  const bc=document.getElementById('bal-change');
+  bc.style.display='inline-block';
+  bc.className='bal-change '+(picked.delta>=0?'change-up':'change-dn');
+  bc.textContent=(picked.delta>=0?'+':'')+fmt(picked.delta);
+  document.getElementById('game-bal').textContent=fmt(balance);
+  // Coin float
+  if(picked.delta>0){
+    const c=document.createElement('div');
+    c.className='float-coin';
+    c.textContent='💰';
+    c.style.cssText=`left:${30+Math.random()*40}%;top:55%;`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1000);
+  }
+  // Advance
+  setTimeout(()=>{
+    roundIdx++;
+    if(roundIdx>=CL.rounds.length) showResult();
+    else renderRound();
+  },1500);
+}
+
+// ── RESULT ──
+function getLifestyle(bal,start){
+  const r=bal/start;
+  if(r>=2)   return {e:'🏆',t:'Wealth Architect',d:'Exceptional decisions throughout. Your money is growing and you\'re on track to build real, lasting wealth.'};
+  if(r>=1.3) return {e:'📈',t:'Smart Investor',d:'Solid calls all around. You grew your money and avoided the traps. Keep this mindset and you\'ll be financially free.'};
+  if(r>=0.8) return {e:'🏠',t:'Stable Middle Class',d:'You held your ground. Some good calls, some losses. With more discipline, you can reach the next level.'};
+  if(r>=0.4) return {e:'😓',t:'Living Paycheck to Paycheck',d:'Tough round. The impulse buys and missed opportunities added up. Every bad habit has a compounding cost.'};
+  return {e:'💸',t:'Back to Zero',d:'Ouch. Money slipped away fast. But now you know every trap. Start again — with this knowledge, you\'re already ahead.'};
+}
+
+function showResult(){
+  G.progress[CL.id]={finalBal:balance,good:goodCount,total:CL.rounds.length};
+  if(goodCount>=Math.ceil(CL.rounds.length*0.6)) G.streak++;
+  else G.streak=0;
+  const life=getLifestyle(balance,CL.start);
+  const cls=balance>=CL.start*1.3?'great':balance>=CL.start*0.8?'ok':'bad';
+  document.getElementById('r-emoji').textContent=life.e;
+  document.getElementById('r-title').textContent=life.t;
+  document.getElementById('r-bal').textContent=fmt(balance);
+  document.getElementById('r-bal').className='res-bal '+cls;
+  document.getElementById('r-life-title').textContent=life.t;
+  document.getElementById('r-life-desc').textContent=life.d;
+  document.getElementById('r-score').innerHTML=`<strong>${goodCount}</strong> / ${CL.rounds.length} smart decisions`;
+  show('result');
+}
+
+function nextLevel(){
+  const nextLv=LEVELS.find(l=>l.id===CL.id+1);
+  if(nextLv) startLevel(nextLv);
+  else show('home');
+}
+
+function shareResult(){
+  const life=document.getElementById('r-life-title').textContent;
+  const bal=document.getElementById('r-bal').textContent;
+  const msg=`I played MoneyMind — "${CL.title}" and ended with ${bal} as a "${life}"! Can you beat me? 💰 #MoneyMind #FinancialLiteracy`;
+  if(navigator.share) navigator.share({title:'MoneyMind',text:msg});
+  else{navigator.clipboard.writeText(msg).then(()=>alert('Result copied! Paste to share 📋'));};
+}
+
+// ── REFERRAL ──
+document.getElementById('ref-code').textContent='ACE'+Math.floor(1000+Math.random()*9000);
+function fakeRefer(){
+  if(G.refs<5){
+    G.refs++;
+    document.getElementById('ref-fill').style.width=(G.refs/5*100)+'%';
+    document.getElementById('ref-cnt').textContent=G.refs+' / 5 friends';
+    if(G.refs>=5) setTimeout(()=>alert('🌟 Billionaire Level Unlocked! Find it at the bottom of your level list!'),300);
+    else alert('Invite sent! '+G.refs+'/5 complete.');
+  } else {
+    alert('Billionaire Level already unlocked! 🌟');
+  }
+}
+
+// ── LEADERBOARD ──
+function buildLB(){
+  const data=[
+    {n:'Rahul M.',lv:32,b:'₹8.4L'},{n:'Priya S.',lv:28,b:'₹6.1L'},
+    {n:'Arjun K.',lv:25,b:'₹5.7L'},{n:'Sneha R.',lv:22,b:'₹4.2L'},
+    {n:'Vikram P.',lv:19,b:'₹3.8L'},
+    {n:'You 🫵',lv:Object.keys(G.progress).length,b:fmt(Object.values(G.progress).reduce((s,p)=>s+(p.finalBal||0),0))},
+  ].sort((a,b)=>b.lv-a.lv);
+  const rankStyles=['rank-1','rank-2','rank-3','','',''];
+  const medals=['🥇','🥈','🥉','4','5','6'];
+  document.getElementById('lb-wrap').innerHTML=data.slice(0,6).map((d,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${rankStyles[i]||''}">${medals[i]}</div>
+      <div class="lb-info"><div class="lb-name">${d.n}</div><div class="lb-lvl">Reached level ${d.lv}</div></div>
+      <div class="lb-bal">${d.b}</div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
